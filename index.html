@@ -83,11 +83,11 @@ nav{background:rgba(20,24,50,.86);border-color:rgba(255,255,255,.08)}.bar,.seg{b
 </style></head><body>
 <header><h1>Arta</h1><div><button class=ib onclick="out()" title="Putuskan koneksi">⏻</button></div></header>
 <div id=ptr class=ptr>⟳</div><main id=main></main>
-<nav><button id=n1 onclick="go('home')"><svg class=ni viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Beranda</button><button id=n2 onclick="go('hist')"><svg class=ni viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Riwayat</button><button id=n4 onclick="go('mt')"><svg class=ni viewBox="0 0 24 24"><path d="M5 17h14M6 17l1.5-6h9L18 17M7.5 17v2.5M16.5 17v2.5M8.5 14h.01M15.5 14h.01"/></svg>Kendaraan</button><button id=n3 onclick="go('set')"><svg class=ni viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Pengaturan</button></nav><button class="fab" onclick="V==='mt'?openMotor():openForm()" aria-label="Tambah"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+<nav><button id=n1 onclick="go('home')"><svg class=ni viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Beranda</button><button id=n4 onclick="go('mt')"><svg class=ni viewBox="0 0 24 24"><path d="M5 17h14M6 17l1.5-6h9L18 17M7.5 17v2.5M16.5 17v2.5M8.5 14h.01M15.5 14h.01"/></svg>Kendaraan</button><button id=n2 onclick="go('hist')"><svg class=ni viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Riwayat</button><button id=n3 onclick="go('set')"><svg class=ni viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Pengaturan</button></nav><button class="fab" onclick="fabMenu()" aria-label="Tambah"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
 let D,cfg=JSON.parse(localStorage.cfg||'null'),F={m:'gaji',pi:0,from:'',to:''},H={q:'',c:'',f:'',t:''},V='home',f=null,busy=0;
-const today=()=>new Date().toLocaleDateString('en-CA'),addD=(s,n)=>{const d=new Date(s+'T00:00');d.setDate(d.getDate()+n);return d.toLocaleDateString('en-CA')},dd=s=>new Date(s).toLocaleDateString('id-ID',{day:'numeric',month:'short',timeZone:'UTC'});
+const today=()=>new Date().toLocaleDateString('en-CA'),addD=(s,n)=>{const d=new Date(s+'T00:00');d.setDate(d.getDate()+n);return d.toLocaleDateString('en-CA')},dd=s=>new Date(s).toLocaleDateString(LC,{day:'numeric',month:'short',timeZone:'UTC'});
 const cs=()=>{try{localStorage.d=JSON.stringify(D)}catch(e){}};
 async function api(a,p={}){const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({key:cfg.key,a,...p})}),j=await r.json();if(!j.ok)throw new Error(j.error==='Transaksi tidak ditemukan'&&['cfg','bud','madd','mupd','mdel','mren','mrenp'].includes(a)?'Backend Apps Script masih versi lama. Tempel Code.gs terbaru lalu Deploy → Versi baru':j.error);return j}
 function toast(m,ok=1){const t=document.createElement('div');t.className='toast '+(ok?'ok':'er');t.textContent=m;document.body.append(t);setTimeout(()=>{t.style.opacity=0},2500);setTimeout(()=>t.remove(),2800)}
@@ -102,7 +102,7 @@ function agg(a,b){const r={inc:0,ex:0,sv:0,fs:0,cat:{},day:{},met:{}};D.tx.forEa
  if(t.sav){r.fs+=t.amt;return}
  r.ex+=t.amt;r.cat[t.cat]=(r.cat[t.cat]||0)+t.amt;r.day[t.date]=(r.day[t.date]||0)+t.amt;const m=t.method||'Tanpa metode';r.met[m]=(r.met[m]||0)+t.amt});
  r.sisa=r.inc-r.ex-r.sv;r.sr=r.inc?r.sv/r.inc:0;return r}
-const k=n=>{const a=Math.abs(n);return(n<0?'−':'')+(a>=1e6?(a/1e6).toFixed(1).replace('.',',')+'jt':Math.round(a/1e3)+'rb')},pc=x=>(x*100).toFixed(1).replace('.',',')+'%',dp=(n,p)=>p?(n>=p?'▲ ':'▼ ')+Math.abs(Math.round((n-p)/Math.abs(p)*100))+'%':'–',dh=(n,p,bad)=>p?`<b class="${(n>=p)===!bad?'in':'ex'}">${dp(n,p)}</b>`:'<span class=mu>–</span>',lb=s=>new Date(s).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+const k=n=>{const a=Math.abs(n);return(n<0?'−':'')+(a>=1e6?(a/1e6).toFixed(1).replace('.',',')+'jt':Math.round(a/1e3)+'rb')},pc=x=>(x*100).toFixed(1).replace('.',',')+'%',dp=(n,p)=>p?(n>=p?'▲ ':'▼ ')+Math.abs(Math.round((n-p)/Math.abs(p)*100))+'%':'–',dh=(n,p,bad)=>p?`<b class="${(n>=p)===!bad?'in':'ex'}">${dp(n,p)}</b>`:'<span class=mu>–</span>',lb=s=>new Date(s).toLocaleDateString(LC,{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
 function prevR(){const[a,b]=range();if(F.m==='gaji'&&F.pi>0){const p=D.per[F.pi-1];return[p[0],p[1],p[2]]}const n=(new Date(b)-new Date(a))/864e5+1;return[addD(a,-n),addD(a,-1),'periode sebelumnya']}
 function sal(a,b){return D.sv.map(g=>{const q=(D.kal||[]).filter(x=>x[2]===g).sort((x,y)=>x[1]<y[1]?1:-1)[0],d0=q?q[1]:'0000';let s=q?+q[3]:0,i=0,u=0;D.tx.forEach(t=>{const de=t.type==='Pengeluaran'&&t.cat===g?t.amt:0,us=t.sav===g?t.amt:0;if(t.date>d0)s+=de-us;if(t.date>=a&&t.date<=b){i+=de;u+=us}});return{g,s,i,u}})}
 function filters(){const c=[['gaji','Periode Gaji'],['hari','Hari ini'],['minggu','Minggu ini'],['bulan','Bulan ini'],['custom','Custom']];
@@ -123,7 +123,7 @@ ${X.bf}
 <div class=card><b>10 pengeluaran terbesar</b>${t10.map(t=>`<div class=it><div class=g>${ci(t.cat)}<b>${esc(t.desc)}</b><div class=mu>${dmy(t.date)} · ${esc(t.cat)}${t.method?' · '+esc(t.method):''}</div></div><b class=ex>${rp(t.amt)}</b></div>`).join('')}</div>
 <div class=card><b>Tren 6 periode</b><div class=tbl><table><tr><th>Periode</th><th>Pendapatan</th><th>Konsumsi</th><th>Tabungan</th><th>Sisa</th><th>SR</th></tr>${pr}</table></div></div>
 <div class=card><b>Pengeluaran per metode bayar</b>${mt.map(([m,v])=>`<div class=br><span>${esc(m)}</span><div class=bar><i style="width:${v/r.ex*100}%"></i></div><span class=r style="width:92px">${rp(v)}</span></div>`).join('')}</div>
-${yr()}`:`<div class="card hero"><small>Sisa (pendapatan − konsumsi − tabungan)</small><div class=big>${rp(r.sisa)}</div><div class=grid2><div class=tp onclick="det('inc')"><small>💰 Pendapatan ›</small><br><b>${rp(r.inc)}</b><br><small>${dp(r.inc,p.inc)}</small></div><div class=tp onclick="det('ex')"><small>🛍️ Konsumsi ›</small><br><b>${rp(r.ex)}</b><br><small>${dp(r.ex,p.ex)}</small></div><div class=tp onclick="det('sv')"><small>🌱 Tabungan ›</small><br><b>${rp(r.sv)}</b><br><small>${dp(r.sv,p.sv)}</small></div><div class=tp onclick="det('sr')"><small>📈 Saving rate ›</small><br><b>${pc(r.sr)}</b><br><small>${p.inc?((r.sr-p.sr)*100>=0?'▲ ':'▼ ')+Math.abs((r.sr-p.sr)*100).toFixed(1).replace('.',',')+' pt':'–'}</small></div></div></div>
+${yr()}`:`<div class="card hero"><small>Sisa uang</small><div class=big>${rp(r.sisa)}</div><small>setelah konsumsi dan tabungan</small><div class=grid2><div class=tp onclick="det('inc')"><small>💰 Pendapatan ›</small><br><b>${rp(r.inc)}</b><br><small>${dp(r.inc,p.inc)}</small></div><div class=tp onclick="det('ex')"><small>🛍️ Konsumsi ›</small><br><b>${rp(r.ex)}</b><br><small>${dp(r.ex,p.ex)}</small></div><div class=tp onclick="det('sv')"><small>🌱 Tabungan ›</small><br><b>${rp(r.sv)}</b><br><small>${dp(r.sv,p.sv)}</small></div><div class=tp onclick="det('sr')"><small>📈 Rasio tabung ›</small><br><b>${pc(r.sr)}</b><br><small>${p.inc?((r.sr-p.sr)*100>=0?'▲ ':'▼ ')+Math.abs((r.sr-p.sr)*100).toFixed(1).replace('.',',')+' pt':'–'}</small></div></div></div>
 ${X.s}
 <div class=card><b>Tren harian</b><div class=mu>Ketuk batang untuk melihat transaksinya</div><div class=trs><div class=tr2>${tk.map(x=>`<div class=tb onclick="dayd('${x}')"><i style="height:${(tr[x]||0)/tm*100}%"></i><small>${bl(x)}</small></div>`).join('')}</div></div></div>
 ${X.b}
@@ -139,7 +139,7 @@ function drag(o,cb){let ty=0,dy=0,dg=0;o.addEventListener('touchstart',e=>{const
 function closeDet(){$('#dv')?.remove();unlockB()}
 function det(k){const[a,b]=range(),r=agg(a,b),el2=Math.max(1,(Math.min(new Date(b),new Date(today()))-new Date(a))/864e5+1),T=D.tx.filter(t=>t.date>=a&&t.date<=b),I=T.filter(t=>t.type==='Pemasukan'&&!D.rf.includes(t.cat)),S=T.filter(t=>t.type==='Pengeluaran'&&D.tb.includes(t.cat)),X=T.filter(t=>t.type==='Pengeluaran'&&!D.tb.includes(t.cat)&&!t.sav);
  const L=(A,c)=>[...A].sort((x,y)=>x.date<y.date?1:-1).map(t=>`<div class=it><div class=g>${ci(t.cat)}<b>${esc(t.desc)}</b><div class=mu>${dmy(t.date)} · ${esc(t.cat)}${t.method?' · '+esc(t.method):''}</div></div><b class="${c}">${rp(t.amt)}</b></div>`).join('')||'<div class=em>Tidak ada transaksi.</div>';
- const M={inc:['Pendapatan Baru',rp(r.inc),L(I,'in')],ex:['Konsumsi',rp(r.ex),`<div class=it><span>Rata-rata per hari</span><b>${rp(r.ex/el2)}</b></div><div class=it><span>Dibiayai tabungan</span><b>${rp(r.fs)}</b></div>`+L(X,'ex')],sv:['Alokasi Tabungan',rp(r.sv),L(S,'')],sr:['Saving Rate',pc(r.sr),`<div class=mu style="margin:0 0 10px">Alokasi tabungan ${rp(r.sv)} ÷ pendapatan baru ${rp(r.inc)}</div><div class=dh><span>Alokasi tabungan</span><span>${rp(r.sv)}</span></div>${L(S,'')}<div class=dh><span>Pendapatan baru</span><span>${rp(r.inc)}</span></div>${L(I,'in')}`]}[k];
+ const M={inc:['Pendapatan Baru',rp(r.inc),L(I,'in')],ex:['Konsumsi',rp(r.ex),`<div class=it><span>Rata-rata per hari</span><b>${rp(r.ex/el2)}</b></div><div class=it><span>Dibiayai tabungan</span><b>${rp(r.fs)}</b></div>`+L(X,'ex')],sv:['Alokasi Tabungan',rp(r.sv),L(S,'')],sr:['Rasio tabung',pc(r.sr),`<div class=mu style="margin:0 0 10px">Alokasi tabungan ${rp(r.sv)} ÷ pendapatan baru ${rp(r.inc)}</div><div class=dh><span>Alokasi tabungan</span><span>${rp(r.sv)}</span></div>${L(S,'')}<div class=dh><span>Pendapatan baru</span><span>${rp(r.inc)}</span></div>${L(I,'in')}`]}[k];
  lockB();const o=document.createElement('div');o.id='dv';o.className='ov n';o.innerHTML=`<div class=sheet><div class=gr></div><b style="font-size:17px">${M[0]}</b><div class=big style="font-size:28px;margin:2px 0">${M[1]}</div><div class=mu style="margin-bottom:8px">${dd(a)} – ${dd(b)}</div>${M[2]}<button class="btn c" onclick="closeDet()">Tutup</button></div>`;
  o.onclick=e=>{if(e.target===o)closeDet()};document.body.append(o);setTimeout(()=>o.classList.remove('n'),400);drag(o,closeDet)}
 const Q=()=>JSON.parse(localStorage.q||'[]'),SQ=q=>localStorage.q=JSON.stringify(q);
@@ -160,12 +160,12 @@ function si(){const[a,b]=range(),r=agg(a,b),t=today(),end=nx(a),left=Math.max(1,
 function gi(i){const[a,b]=range(),x=sal(a,b)[i],t=today(),ago=addD(t,-90),gc=D.cfg.goals[x.g]||{},T=+gc.t||0;
  let h=`<div class=it><span>Setoran periode ini</span><b>${rp(x.i)}</b></div><div class=it><span>Dipakai periode ini</span><b>${rp(x.u)}</b></div>`;
  if(T>0){const rem=T-x.s,ml=gc.d?Math.max(1,Math.round((new Date(gc.d)-new Date(t))/2.63e9)):0,rate=(D.tx.filter(y=>y.type==='Pengeluaran'&&y.cat===x.g&&y.date>ago).reduce((q,y)=>q+y.amt,0)-D.tx.filter(y=>y.sav===x.g&&y.date>ago).reduce((q,y)=>q+y.amt,0))/3;
-  h+=`<div class=it><span>Target</span><b>${rp(T)}</b></div><div class=it><span>Progres</span><b>${Math.max(0,x.s/T*100).toFixed(0)}%</b></div><div class=it><span>${rem>0?'Kurang':'Status'}</span><b>${rem>0?rp(rem):'Tercapai 🎉'}</b></div>${rem>0&&gc.d?`<div class=it><span>Tenggat ${dd(gc.d)}</span><b>${rp(rem/ml)}/bln · ${ml} bln</b></div>`:''}${rem>0&&rate>0?`<div class=it><span>Laju 3 bulan terakhir</span><b>${rp(rate)}/bln</b></div><div class=mu>Perkiraan tercapai ${new Date(Date.now()+rem/rate*2.63e9).toLocaleDateString('id-ID',{month:'long',year:'numeric'})}</div>`:''}`}else h+='<p class=mu>Atur target dan tenggat di menu Pengaturan.</p>';
+  h+=`<div class=it><span>Target</span><b>${rp(T)}</b></div><div class=it><span>Progres</span><b>${Math.max(0,x.s/T*100).toFixed(0)}%</b></div><div class=it><span>${rem>0?'Kurang':'Status'}</span><b>${rem>0?rp(rem):'Tercapai 🎉'}</b></div>${rem>0&&gc.d?`<div class=it><span>Tenggat ${dd(gc.d)}</span><b>${rp(rem/ml)}/bln · ${ml} bln</b></div>`:''}${rem>0&&rate>0?`<div class=it><span>Laju 3 bulan terakhir</span><b>${rp(rate)}/bln</b></div><div class=mu>Perkiraan tercapai ${new Date(Date.now()+rem/rate*2.63e9).toLocaleDateString(LC,{month:'long',year:'numeric'})}</div>`:''}`}else h+='<p class=mu>Atur target dan tenggat di menu Pengaturan.</p>';
  pop(`<b style="font-size:17px">${esc(x.g)}</b><div class=big style="font-size:28px;margin:2px 0 8px">${rp(x.s)}</div>`+h)}
 function yr(){const y=(D.per[F.pi]||[0,0,''])[2].slice(-4),py=String(y-1),yi=(yy,lim)=>D.per.map((p,i)=>i).filter(i=>D.per[i][2].slice(-4)===yy&&i<=lim),I=yi(y,F.pi);if(!I.length)return'';const n=I.length,P=I.map(i=>D.per[i]),PP=yi(py,1e9).slice(0,n).map(i=>D.per[i]),ag=L=>L.length?agg(L[0][0],L[L.length-1][1]):null,r=ag(P),q=ag(PP),mn=L=>L.length>1?L[0][2].slice(0,3)+'–'+L[L.length-1][2].slice(0,3):L.length?L[0][2].slice(0,3):'';
  const rows=[['Pendapatan Baru',r.inc,q&&q.inc,0],['Konsumsi',r.ex,q&&q.ex,1],['Alokasi Tabungan',r.sv,q&&q.sv,0],['Sisa',r.sisa,q&&q.sisa,0]];
  const P6=D.per.slice(Math.max(0,F.pi-5),F.pi+1),G6=P6.map(p=>agg(p[0],p[1])),tot={};G6.forEach(g=>Object.entries(g.cat).forEach(([c,v])=>tot[c]=(tot[c]||0)+v));const top=Object.keys(tot).sort((m,n)=>tot[n]-tot[m]).slice(0,6);
- return`<div class=card><b>Ringkasan tahunan ${y}</b><div class=mu>${mn(P)} ${y} dibandingkan ${q?mn(PP)+' '+py:'periode yang sama tahun lalu (belum ada data)'}</div><div class=tbl><table><tr><th></th><th>${mn(P)} ${y}</th><th>${q?mn(PP)+' '+py:py}</th><th>Δ</th></tr>${rows.map(c=>`<tr><td>${c[0]}</td><td>${k(c[1])}</td><td>${c[2]==null?'–':k(c[2])}</td><td>${c[2]?dh(c[1],c[2],c[3]):'–'}</td></tr>`).join('')}<tr><td>Saving rate</td><td>${pc(r.sr)}</td><td>${q?pc(q.sr):'–'}</td><td>${q?dh(r.sr,q.sr,0):'–'}</td></tr></table></div></div>
+ return`<div class=card><b>Ringkasan tahunan ${y}</b><div class=mu>${mn(P)} ${y} dibandingkan ${q?mn(PP)+' '+py:'periode yang sama tahun lalu (belum ada data)'}</div><div class=tbl><table><tr><th></th><th>${mn(P)} ${y}</th><th>${q?mn(PP)+' '+py:py}</th><th>Δ</th></tr>${rows.map(c=>`<tr><td>${c[0]}</td><td>${k(c[1])}</td><td>${c[2]==null?'–':k(c[2])}</td><td>${c[2]?dh(c[1],c[2],c[3]):'–'}</td></tr>`).join('')}<tr><td>Rasio tabung</td><td>${pc(r.sr)}</td><td>${q?pc(q.sr):'–'}</td><td>${q?dh(r.sr,q.sr,0):'–'}</td></tr></table></div></div>
 <div class=card><b>Tren per kategori (6 periode)</b><div class=tbl><table><tr><th></th>${P6.map(p=>`<th>${esc(p[2].slice(0,3))}</th>`).join('')}</tr>${top.map(c=>`<tr><td>${esc(c)}</td>${G6.map(g=>`<td>${k(g.cat[c]||0)}</td>`).join('')}</tr>`).join('')}</table></div></div>`}
 function sett2(){const used=D.used||0;
  return`<div class=card><b>Target tabungan</b><p class=mu>Isi target dan tenggat (opsional) untuk melihat progres dan setoran yang dibutuhkan.</p>${D.sv.map(g=>{const c=D.cfg.goals[g]||{};return`<div style="margin:12px 0"><b>${esc(g)}</b><div class=grid2 style="margin:0"><label class=fl>Target (Rp)<input class=gt data-g="${esc(g)}" inputmode=numeric value="${c.t?(+c.t).toLocaleString('id-ID'):''}" oninput="fmt(this)"></label><label class=fl>Tenggat<input type=date class=gd data-g="${esc(g)}" value="${c.d||''}"></label></div></div>`}).join('')}<button class=btn onclick="saveGoals()">Simpan Target</button></div>
@@ -175,8 +175,8 @@ async function svCfg(m){try{await api('cfg',{c:D.cfg});cs();render();toast(m)}ca
 function saveGoals(){document.querySelectorAll('.gt').forEach(e=>{const g=e.dataset.g,t=+e.value.replace(/\D/g,'')||0,d=document.querySelector('.gd[data-g="'+g+'"]').value;if(t||d)D.cfg.goals[g]={t,d};else delete D.cfg.goals[g]});svCfg('Target tersimpan ✓')}
 function addBill(){const n=$('#bn').value.trim(),a=+$('#ba').value.replace(/\D/g,''),d=+$('#bd').value,c=$('#bc').value;if(!n||!(a>0)||!(d>=1&&d<=28)||!c)return toast('Lengkapi nama, nominal, tanggal (1-28), dan kategori',0);D.cfg.bills.push({id:Math.random().toString(36).slice(2,8),n,a,d,c});svCfg('Tagihan ditambahkan ✓')}
 function delBill(id){if(!confirm('Hapus tagihan ini?'))return;D.cfg.bills=D.cfg.bills.filter(x=>x.id!==id);svCfg('Tagihan dihapus')}
-let MM='';
-const mo=(s,n)=>{const d=new Date(s+'-01T00:00');d.setMonth(d.getMonth()+n);return d.toLocaleDateString('en-CA').slice(0,7)},ml=s=>new Date(s+'-01T00:00').toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+let MM=today().slice(0,7);
+const mo=(s,n)=>{const d=new Date(s+'-01T00:00');d.setMonth(d.getMonth()+n);return d.toLocaleDateString('en-CA').slice(0,7)},ml=s=>new Date(s+'-01T00:00').toLocaleDateString(LC,{month:'long',year:'numeric'});
 function mnav(n){MM=mo(MM,n);render()}
 let MV=localStorage.mv||'',TL=0;
 const vi=n=>/cb|gsx|r15|ninja|cbr|vixion|\bmt\b|duke|klx|crf|byson|tiger|satria|verza|revo|supra|win/i.test(n)?'🏍️':/avanza|xenia|brio|jazz|mobil|agya|calya|sigra|innova|fortuner|rush|terios|ertiga|civic|city|yaris|hrv|crv|pajero|xpander|ayla/i.test(n)?'🚗':'🛵',
@@ -205,7 +205,7 @@ function motorV(){const N=D.cfg.motors||[];if(!N.length)return'<div class="card 
 <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0">${c3('🔧 Servis',`<div class=rg style="width:56px;height:56px;margin:6px auto 0">${ring(w?w.pc:0,w?rcol(w):'var(--m)',56,7)}<div><span style="font-size:16px">${w?pic(w.p):'＋'}</span></div></div>`,w?esc(w.p)+' · '+rtxt(w):'Atur pengingat','popSvc()')}${c3('⛽ Bensin',`<div style="font-weight:700;font-size:15px;margin:14px 0 0">${ft?'Rp '+k(ft):'–'}</div>`,pvF?(ft<=pvF?'▼ lebih rendah':'▲ lebih tinggi'):Fc.length+'× isi','popFuel()')}${c3('💰 Biaya',`<div style="font-weight:700;font-size:15px;margin:14px 0 0">${pct}% part</div><div class=bar style="margin:6px 4px 0"><i style="width:${pct}%;background:${col}"></i></div>`,'bensin '+(tot?100-pct:0)+'%','popCost()')}</div>
 <div class=card><div class=br style="margin:0"><b style="flex:1">Terakhir dipasang</b><button class=ch onclick="popTl()">Lihat semua ›</button></div>${tl.slice(0,3).map(r=>`<div class=it onclick="openMotor('${r.id}')"><div class=g><span class=ci style="background:${col}26">${pic(r.part)}</span><b>${esc(r.part)}</b><div class=mu>${dmy(r.p)}${r.mk?' · '+esc(r.mk):''}</div></div><b>${rp(r.h)}</b></div>`).join('')||'<div class=em><b>🛠️</b>Belum ada part terpasang.</div>'}</div>`}
 function openMotor(id){const r=id?D.mt.find(x=>x.id===id):null,M=[...new Set([...(D.cfg.motors||[]),...(r?[r.m]:[])])],parts=[...new Set([...D.mt.map(x=>x.part),'Oli Mesin','Oli Gardan'])];if(!M.length)return toast('Tambah kendaraan dulu di Pengaturan',0);
- pop(`<b style="font-size:17px">${r?'Ubah Part Kendaraan':'Tambah Part Kendaraan'}</b><select id=mm>${M.map(m=>`<option ${(r?r.m:MV)===m?'selected':''}>${esc(m)}</option>`).join('')}</select><input id=mp list=pl placeholder="Part (mis. Oli)" value="${r?esc(r.part):''}"><datalist id=pl>${parts.map(p=>`<option value="${esc(p)}">`).join('')}</datalist><input id=mk placeholder="Merek (opsional)" value="${r?esc(r.mk):''}"><input id=mh class=amt inputmode=numeric placeholder="Rp 0" value="${r?r.h.toLocaleString('id-ID'):''}" oninput="fmt(this)"><label class=fl>Tanggal beli<input id=mb type=date value="${r?r.b:today()}"></label><label class=fl>Tanggal pasang (kosongkan jika belum dipasang)<input id=mpd type=date value="${r?r.p:''}"></label><button class=ch onclick="$('#mpd').value=''">✕ Kosongkan tanggal pasang</button><select id=mmt>${D.met.map(m=>`<option ${m===localStorage.lm?'selected':''}>${esc(m)}</option>`).join('')}</select>${r&&r.tid?'<p class=mu>🔗 Terhubung ke pengeluaran Transport di Transaksi (ikut diperbarui).</p>':`<label class=fl style="display:flex;gap:8px;align-items:center;margin:10px 0"><input id=mx type=checkbox ${r?'':'checked'} style="width:auto;margin:0">Catat juga sebagai pengeluaran (Transport)</label>`}<button class=btn id=msb onclick="saveMotor('${id||''}')">Simpan</button><button class="btn c" onclick="closeDet()">Batal</button>${r?`<button class="btn d" onclick="delMotor('${id}')">Hapus</button>`:''}`,1)}
+ pop(`<b style="font-size:17px">${r?'Ubah Part':'Tambah Part'}</b><select id=mm>${M.map(m=>`<option ${(r?r.m:MV)===m?'selected':''}>${esc(m)}</option>`).join('')}</select><input id=mp list=pl placeholder="Part (mis. Oli)" value="${r?esc(r.part):''}"><datalist id=pl>${parts.map(p=>`<option value="${esc(p)}">`).join('')}</datalist><input id=mk placeholder="Merek (opsional)" value="${r?esc(r.mk):''}"><input id=mh class=amt inputmode=numeric placeholder="Rp 0" value="${r?r.h.toLocaleString('id-ID'):''}" oninput="fmt(this)"><label class=fl>Tanggal beli<input id=mb type=date value="${r?r.b:today()}"></label><label class=fl>Tanggal pasang (kosongkan jika belum dipasang)<input id=mpd type=date value="${r?r.p:''}"></label><button class=ch onclick="$('#mpd').value=''">✕ Kosongkan tanggal pasang</button><select id=mmt>${D.met.map(m=>`<option ${m===localStorage.lm?'selected':''}>${esc(m)}</option>`).join('')}</select>${r&&r.tid?'<p class=mu>🔗 Terhubung ke pengeluaran Transport di Transaksi (ikut diperbarui).</p>':`<label class=fl style="display:flex;gap:8px;align-items:center;margin:10px 0"><input id=mx type=checkbox ${r?'':'checked'} style="width:auto;margin:0">Catat juga sebagai pengeluaran (Transport)</label>`}<button class=btn id=msb onclick="saveMotor('${id||''}')">Simpan</button><button class="btn c" onclick="closeDet()">Batal</button>${r?`<button class="btn d" onclick="delMotor('${id}')">Hapus</button>`:''}`,1)}
 async function saveMotor(id){const t={motor:$('#mm').value,part:np($('#mp').value),merek:$('#mk').value.trim(),harga:+$('#mh').value.replace(/\D/g,''),beli:$('#mb').value,pasang:$('#mpd').value,method:$('#mmt').value,sync:$('#mx')?$('#mx').checked:false},e=!t.part?'Part wajib diisi':!(t.harga>0)?'Harga harus lebih dari 0':!t.beli?'Tanggal beli wajib diisi':'';if(e)return toast(e,0);
  const b=$('#msb');b.disabled=1;b.textContent='Menyimpan…';try{await api(id?'mupd':'madd',{id,t});localStorage.lm=t.method;closeDet();await load();toast('Tersimpan ✓')}catch(x){b.disabled=0;b.textContent='Simpan';toast('Gagal menyimpan: '+x.message,0)}}
 async function delMotor(id){const r=D.mt.find(x=>x.id===id);if(!confirm('Hapus "'+r.part+'"?'+(r.tid?' Pengeluaran terkait di Transaksi juga ikut dihapus.':'')))return;try{await api('mdel',{id});closeDet();await load();toast('Part dihapus ✓')}catch(x){toast('Gagal menghapus: '+x.message,0)}}
@@ -243,7 +243,7 @@ async function saveAuto(id){const n=$('#an').value.trim(),a=+$('#aa').value.repl
  if(o)D.cfg.auto[D.cfg.auto.indexOf(o)]=r;else D.cfg.auto.push(r);closeDet();await svCfg('Autodebit tersimpan ✓');api('auto').then(j=>{if(j.n)load()}).catch(()=>{})}
 function delA(id){if(!confirm('Hapus autodebit ini? Transaksi yang sudah tercatat tidak ikut dihapus.'))return;D.cfg.auto=D.cfg.auto.filter(x=>x.id!==id);svCfg('Autodebit dihapus')}
 const fmt=e=>{e.value=e.value.replace(/\D/g,'').replace(/\B(?=(\d{3})+(?!\d))/g,'.')};
-function sett(){const gs=[...new Set(D.exp.map(x=>x[1]))];return`<div class=card><b>Anggaran per periode</b><p class=mu>Nominal ini dipakai di bagian Anggaran vs realisasi. Menyimpan akan mengubah kolom Anggaran Default di sheet Pengaturan, jadi Dashboard Excel ikut berubah.</p>${gs.map(g=>`<div class=dh><span>${esc(g||'Lainnya')}${g==='Tabungan'?' (target alokasi)':''}</span><span>${rp(D.exp.filter(x=>x[1]===g).reduce((s,x)=>s+(+x[2]||0),0))}</span></div>`+D.exp.filter(x=>x[1]===g).map(x=>`<div class=br style="margin:8px 0"><b style="flex:1;font-weight:500">${esc(x[0])}</b><input class=bi data-n="${esc(x[0])}" inputmode=numeric style="width:140px;margin:0;text-align:right" value="${(+x[2]||0).toLocaleString('id-ID')}" onfocus="this.select()" oninput="fmt(this)"></div>`).join('')).join('')}<button class=btn id=sbb onclick="saveBud()">Simpan Anggaran</button></div>`+sett2()+sett3()}
+function sett(){const gs=[...new Set(D.exp.map(x=>x[1]))];return`<div class=card><b>Anggaran per periode</b><p class=mu>Nominal ini dipakai di bagian Anggaran vs realisasi. Menyimpan akan mengubah kolom Anggaran Default di sheet Pengaturan, jadi Dashboard Excel ikut berubah.</p>${gs.map(g=>`<div class=dh><span>${esc(g||'Lainnya')}${g==='Tabungan'?' (target alokasi)':''}</span><span>${rp(D.exp.filter(x=>x[1]===g).reduce((s,x)=>s+(+x[2]||0),0))}</span></div>`+D.exp.filter(x=>x[1]===g).map(x=>`<div class=br style="margin:8px 0"><b style="flex:1;font-weight:500">${esc(x[0])}</b><input class=bi data-n="${esc(x[0])}" inputmode=numeric style="width:140px;margin:0;text-align:right" value="${(+x[2]||0).toLocaleString('id-ID')}" onfocus="this.select()" oninput="fmt(this)"></div>`).join('')).join('')}<button class=btn id=sbb onclick="saveBud()">Simpan Anggaran</button></div>`+ordSett()}
 async function saveBud(){const it=[];document.querySelectorAll('.bi').forEach(e=>{const v=+e.value.replace(/\D/g,'')||0,r=D.exp.find(x=>x[0]===e.dataset.n);if(r&&(+r[2]||0)!==v)it.push([r[0],v])});
  if(!it.length)return toast('Belum ada perubahan',0);const b=$('#sbb');b.disabled=1;b.textContent='Menyimpan…';
  try{await api('bud',{items:it});it.forEach(([n,v])=>{D.exp.find(x=>x[0]===n)[2]=v});cs();render();toast('Anggaran tersimpan ✓')}catch(x){b.disabled=0;b.textContent='Simpan Anggaran';toast('Gagal menyimpan: '+x.message,0)}}
@@ -281,13 +281,254 @@ function fsum(N,inP){const T=N.map((n,i)=>{const F=fuel(n).filter(x=>inP({b:x.d}
 function fl(){const F=fuel(MV).reverse();pop(`<b style="font-size:17px">⛽ Semua isi bensin · ${esc(MV)}</b><div class=mu style="margin:4px 0 8px">${F.length} kali isi · ${rp(F.reduce((s,x)=>s+x.a,0))}</div>${F.map(x=>`<div class=it onclick="closeDet();openFuel('${x.id}')"><div class=g><span class=ci style="background:${vc(MV)}26">⛽</span><b>${dmy(x.d)}</b><div class=mu>${x.ron?'RON '+x.ron:'RON –'}${x.km?' · '+x.km.toLocaleString('id-ID')+' km':''}</div></div><b>${rp(x.a)}</b></div>`).join('')||'<div class=em>Belum ada catatan.</div>'}`)}
 function rsel(r){RONSEL=RONSEL===r?0:r;document.querySelectorAll('.rn').forEach(e=>e.classList.toggle('on',+e.dataset.r===RONSEL))}
 function kmw(){const k=+$('#fk').value.replace(/\D/g,''),e=$('#kw');if(e)e.textContent=k&&FLK?(k<FLK?'⚠ Lebih kecil dari km terakhir ('+FLK.toLocaleString('id-ID')+' km)':k-FLK>1500?'⚠ Selisih '+(k-FLK).toLocaleString('id-ID')+' km dari isi terakhir, pastikan benar':'Km terakhir: '+FLK.toLocaleString('id-ID')+' km'):(FLK?'Km terakhir: '+FLK.toLocaleString('id-ID')+' km':'')}
-function openFuel(id){const t=id?D.tx.find(x=>x.id===id):null,m=t?(t.note||'').match(FNOTE):null,v=m?m[1].trim():MV;if(!v)return toast('Pilih kendaraan dulu',0);
+function openFuel(id){const t=id?D.tx.find(x=>x.id===id):null,m=t?(t.note||'').match(FNOTE):null,v=m?m[1].trim():(MV||(D.cfg.motors||[])[0]||'');if(!v)return toast('Tambah kendaraan dulu di Pengaturan',0);
  RONSEL=m&&m[2]?+m[2]:(t?0:+localStorage.ron||0);FLK=lastKm(v,t?t.date:'9999-12-31',id||'');
- pop(`<b style="font-size:17px">⛽ ${id?'Ubah':'Isi'} bensin · ${esc(v)}</b><input id=fa2 class=amt inputmode=numeric placeholder="Rp 0" value="${t?t.amt.toLocaleString('id-ID'):''}" oninput="fmt(this)"><div class=chips>${[90,92,95].map(r=>`<button class="ch rn ${RONSEL===r?'on':''}" data-r=${r} onclick="rsel(${r})">RON ${r}</button>`).join('')}</div><input id=fk inputmode=numeric placeholder="Km sekarang (opsional)" value="${m&&m[3]?m[3]:''}" oninput="fmt(this);kmw()"><div class=mu id=kw>${FLK?'Km terakhir: '+FLK.toLocaleString('id-ID')+' km':''}</div><label class=fl>Tanggal<input id=fd2 type=date value="${t?t.date:today()}"></label><label class=fl>Metode<select id=fm2>${D.met.map(x=>`<option ${x===(t?t.method:localStorage.lm)?'selected':''}>${esc(x)}</option>`).join('')}</select></label><button class=btn id=fsb onclick="saveFuel('${id||''}','${esc(v)}')">Simpan</button><button class="btn c" onclick="closeDet()">Batal</button>${id?`<button class="btn d" onclick="delFuel('${id}')">Hapus</button>`:''}`,1)}
-async function saveFuel(id,v){const a=+$('#fa2').value.replace(/\D/g,''),k=+$('#fk').value.replace(/\D/g,''),d=$('#fd2').value;if(!(a>0))return toast('Nominal harus lebih dari 0',0);if(!d)return toast('Tanggal wajib diisi',0);
+ pop(`<b style="font-size:17px">⛽ ${id?'Ubah':'Isi'} bensin · ${esc(v)}</b>${id?'':`<select id=fv onchange="FLK=lastKm(this.value,'9999-12-31','');kmw()">${(D.cfg.motors||[]).map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')}</select>`}<input id=fa2 class=amt inputmode=numeric placeholder="Rp 0" value="${t?t.amt.toLocaleString('id-ID'):''}" oninput="fmt(this)"><div class=chips>${[90,92,95].map(r=>`<button class="ch rn ${RONSEL===r?'on':''}" data-r=${r} onclick="rsel(${r})">RON ${r}</button>`).join('')}</div><input id=fk inputmode=numeric placeholder="Km sekarang (opsional)" value="${m&&m[3]?m[3]:''}" oninput="fmt(this);kmw()"><div class=mu id=kw>${FLK?'Km terakhir: '+FLK.toLocaleString('id-ID')+' km':''}</div><label class=fl>Tanggal<input id=fd2 type=date value="${t?t.date:today()}"></label><label class=fl>Metode<select id=fm2>${D.met.map(x=>`<option ${x===(t?t.method:localStorage.lm)?'selected':''}>${esc(x)}</option>`).join('')}</select></label><button class=btn id=fsb onclick="saveFuel('${id||''}','${esc(v)}')">Simpan</button><button class="btn c" onclick="closeDet()">Batal</button>${id?`<button class="btn d" onclick="delFuel('${id}')">Hapus</button>`:''}`,1)}
+async function saveFuel(id,v0){const v=$('#fv')?$('#fv').value:v0;const a=+$('#fa2').value.replace(/\D/g,''),k=+$('#fk').value.replace(/\D/g,''),d=$('#fd2').value;if(!(a>0))return toast('Nominal harus lebih dari 0',0);if(!d)return toast('Tanggal wajib diisi',0);
  const t={type:'Pengeluaran',cat:'Transport',amt:a,desc:'Bensin '+v,date:d,method:$('#fm2').value,note:'⛽ '+v+(RONSEL?' · RON '+RONSEL:'')+(k?' · '+k.toLocaleString('id-ID')+' km':''),sav:''},b=$('#fsb');b.disabled=1;b.textContent='Menyimpan…';
  try{if(id){await api('upd',{id,t});D.tx=D.tx.filter(x=>x.id!==id);D.tx.push({...t,id})}else{const j=await api('add',{t});D.tx.push({...t,id:j.id})}localStorage.lm=t.method;if(RONSEL)localStorage.ron=RONSEL;cs();closeDet();render();toast('Tersimpan ✓')}catch(x){b.disabled=0;b.textContent='Simpan';toast('Gagal menyimpan: '+x.message,0)}}
 async function delFuel(id){const g={...D.tx.find(x=>x.id===id)};if(!confirm('Hapus catatan bensin '+rp(g.amt)+'?'))return;try{await api('del',{id});D.tx=D.tx.filter(x=>x.id!==id);cs();closeDet();render();undo(g)}catch(x){toast('Gagal menghapus: '+x.message,0)}}
+let LANG=localStorage.lang||'id',LC=LANG==='en'?'en-GB':'id-ID';
+const ENS=`Beranda|Home
+Riwayat per part|History by part
+Riwayat ganti part|Part replacement history
+Riwayat|History
+Kendaraan|Vehicles
+Pengaturan|Settings
+Laporan lengkap|Full report
+Tren, 10 terbesar, metode bayar, tahunan|Trends, top 10, payment methods, yearly
+Kembali ke Beranda|Back to Home
+Simpan Perubahan|Save changes
+Simpan Anggaran|Save budget
+Simpan Target|Save target
+Simpan|Save
+Batal|Cancel
+Batalkan|Undo
+Hapus Transaksi|Delete transaction
+Hapus|Delete
+Ubah nama|Rename
+Ubah|Edit
+Tutup|Close
+Masuk|Sign in
+Menyimpan|Saving
+Coba simpan lagi|Try saving again
+Coba lagi|Try again
+Tambah Transaksi|Add transaction
+Tambah Part|Add part
+Ubah Part|Edit part
+Isi Bensin|Fuel up
+Isi bensin|Fuel up
+Tambah Kendaraan|Add vehicle
+Tambah|Add
+Transaksi|Transactions
+transaksi|transactions
+Periode Gaji|Pay period
+Hari ini|Today
+Minggu ini|This week
+Bulan ini|This month
+Semua waktu|All time
+Per bulan|By month
+Dari tanggal|From date
+Sampai tanggal|To date
+Dari|From
+Sampai|To
+berjalan|ongoing
+Reset filter|Reset filter
+Semua kategori|All categories
+Cari deskripsi / catatan|Search description / note
+Sisa uang|Money left
+setelah konsumsi dan tabungan|after spending and savings
+Pendapatan Baru|New income
+Pendapatan|Income
+Alokasi Tabungan|Savings allocation
+Rasio tabung|Savings rate
+Konsumsi|Spending
+Tabungan per tujuan|Savings by goal
+Tabungan|Savings
+Sisa aman per hari|Safe to spend per day
+Anggaran habis|Budget used up
+terpakai|used
+Hari berjalan|Days elapsed
+Tren harian|Daily trend
+Ketuk batang untuk melihat transaksinya|Tap a bar to see its transactions
+Tagihan berikutnya|Next bill
+Semua tagihan rutin|All recurring bills
+Tagihan rutin|Recurring bills
+tagihan lainnya di Laporan|other bills in Report
+jatuh tempo|due
+berikutnya|next
+hari lagi|days left
+telat|late
+hari|days
+Sudah dibayar|Mark paid
+Bayar|Pay
+Anggaran vs realisasi|Budget vs actual
+Mendekati batas|Near limit
+Aman|Safe
+Melebihi|Over
+Sisa|Left
+Lebih|Over by
+lebih rendah dari periode lalu|lower than last period
+melebihi periode lalu|above last period
+lebih rendah dari bulan lalu|lower than last month
+lebih tinggi dari bulan lalu|higher than last month
+lebih rendah|lower
+lebih tinggi|higher
+dari periode lalu|than last period
+Pengeluaran per kategori|Spending by category
+Anggaran hanya berlaku untuk Periode Gaji|Budgets only apply to the pay period
+Anggaran per periode|Budget per period
+Anggaran|Budget
+Atur target di Pengaturan|Set target in Settings
+Atur target dan tenggat di menu Pengaturan.|Set targets and deadlines in Settings.
+Belum ada tujuan tabungan.|No savings goals yet.
+Setoran periode ini|Deposits this period
+Dipakai periode ini|Used this period
+Setoran|Deposits
+Dipakai|Used
+Progres|Progress
+Kurang|Remaining
+Tercapai|Achieved
+Tenggat|Deadline
+Target|Target
+Laju 3 bulan terakhir|Pace over last 3 months
+Perkiraan tercapai|Estimated to be reached
+10 pengeluaran terbesar|Top 10 expenses
+Tren 6 periode|6-period trend
+Pengeluaran per metode bayar|Spending by payment method
+Ringkasan tahunan|Yearly summary
+Tren per kategori (6 periode)|Category trend (6 periods)
+Sekarang|Now
+Sebelumnya|Previous
+Rata-rata per hari|Average per day
+Dibiayai tabungan|Paid from savings
+DARI TABUNGAN|FROM SAVINGS
+Tanpa metode|No method
+Tidak ada transaksi yang cocok.|No matching transactions.
+Tidak ada transaksi.|No transactions.
+Belum ada transaksi di periode ini.|No transactions in this period.
+Ketuk tombol + untuk mencatat.|Tap the + button to record.
+Pengeluaran|Expense
+Pemasukan|Income
+Pilih kategori…|Choose category…
+Pilih kategori|Choose a category
+Sering dipakai|Frequently used
+Deskripsi (wajib)|Description (required)
+Catatan (opsional)|Note (optional)
+Dibayar dari tabungan? (tidak)|Paid from savings? (no)
+Nominal harus lebih dari 0|Amount must be greater than 0
+Harga harus lebih dari 0|Price must be greater than 0
+Deskripsi wajib diisi|Description is required
+Tanggal wajib diisi|Date is required
+Part wajib diisi|Part is required
+Tersimpan ke spreadsheet ✓|Saved to spreadsheet ✓
+Tersimpan ✓|Saved ✓
+Transaksi dihapus|Transaction deleted
+Dikembalikan ✓|Restored ✓
+Urungkan|Undo
+Gagal menyimpan|Failed to save
+Gagal menghapus|Failed to delete
+Gagal masuk|Sign-in failed
+Gagal memuat|Failed to load
+Diperbarui ✓|Updated ✓
+Selamat datang|Welcome
+Tautan server|Server link
+Kunci akses|Access key
+Kunci rahasia kamu|Your secret key
+Catat dalam hitungan detik.|Record in seconds.
+Pantau arus uangmu di mana saja.|Track your cash flow anywhere.
+Tersimpan hanya di perangkat ini|Stored only on this device
+Total anggaran konsumsi|Total spending budget
+Konsumsi terpakai|Spending used
+Sisa anggaran|Budget left
+Sisa hari sampai|Days left until
+Perkiraan gajian berikutnya|Estimated next payday
+Total biaya kendaraan|Total vehicle cost
+Total biaya|Total cost
+Biaya part per jenis|Part cost by type
+Biaya per bulan|Cost per month
+Biaya per km|Cost per km
+Biaya|Cost
+Rincian biaya|Cost breakdown
+Bensin|Fuel
+Servis|Service
+Semua servis aman|All services OK
+Belum ada pengingat servis|No service reminders yet
+Atur pengingat|Set reminder
+Pengingat servis|Service reminders
+Pengingat|Reminder
+Tren ganti oli|Oil change trend
+Garis waktu servis|Service timeline
+Terakhir dipasang|Recently installed
+Lihat semua|See all
+Belum dipasang|Not installed yet
+Belum ada part terpasang.|No installed parts yet.
+Belum ada kendaraan.|No vehicles yet.
+Tambahkan di Pengaturan|Add one in Settings
+Tanggal beli|Purchase date
+Tanggal pasang (kosongkan jika belum dipasang)|Install date (leave empty if not installed)
+Kosongkan tanggal pasang|Clear install date
+Catat juga sebagai pengeluaran (Transport)|Also record as an expense (Transport)
+Merek (opsional)|Brand (optional)
+Isi bensin tiap|Fill up every
+Rata-rata sekali isi|Average per fill-up
+Rata-rata per bulan|Average per month
+kali isi|fill-ups
+Jarak tercatat|Distance recorded
+Per jenis RON|By RON
+RON tidak dicatat|RON not recorded
+Km sekarang (opsional)|Current km (optional)
+Km terakhir|Last km
+Semua isi bensin|All fill-ups
+Lebih kecil dari km terakhir|Lower than last km
+Isi km di beberapa pengisian untuk melihat biaya per km.|Enter km on a few fill-ups to see cost per km.
+Target tabungan|Savings target
+Target (Rp)|Target (Rp)
+Tambah Tagihan|Add bill
+Nama tagihan (mis. Listrik)|Bill name (e.g. Electricity)
+Tanggal jatuh tempo (1-28)|Due day (1-28)
+Kategori|Category
+Autodebit|Auto-debit
++ Tambah Autodebit|+ Add auto-debit
++ Tambah Pengingat|+ Add reminder
+Terakhir diproses|Last processed
+belum diproses|not processed yet
+Tercatat|Recorded
+Sistem|System
+Versi backend|Backend version
+Terbaru|Latest
+Lama – perlu diperbarui|Outdated – needs update
+Kapasitas sheet|Sheet capacity
+Nama kendaraan baru (mis. Vario)|New vehicle name (e.g. Vario)
+Metode|Method
+Tanggal|Date
+Nominal|Amount
+Januari|January
+Februari|February
+Maret|March
+Mei|May
+Juni|June
+Juli|July
+Agustus|August
+Oktober|October
+Desember|December
+Agu|Aug
+Okt|Oct
+Des|Dec
+Sen|Mon
+Sel|Tue
+Rab|Wed
+Kam|Thu
+Jum|Fri
+Sab|Sat
+Min|Sun`.split('\n').map(l=>l.split('|')).sort((a,b)=>b[0].length-a[0].length).map(([a,b])=>[new RegExp('(^|[^\\p{L}])'+a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}])','gu'),b]);
+const trs=s=>{if(!s)return s;for(const[r,b]of ENS)s=s.replace(r,(m,p)=>p+b);return s};
+function trn(n){if(n.nodeType===3){const v=trs(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return}if(n.nodeType!==1||n.tagName==='SCRIPT'||n.tagName==='STYLE'||(n.tagName==='OPTION'&&!n.hasAttribute('value')))return;['placeholder','title','aria-label'].forEach(a=>{if(n.hasAttribute&&n.hasAttribute(a)){const v=trs(n.getAttribute(a));if(v!==n.getAttribute(a))n.setAttribute(a,v)}});n.childNodes.forEach(trn)}
+function initLang(){if(LANG!=='en')return;document.documentElement.lang='en';const c=window.confirm.bind(window),p=window.prompt.bind(window);window.confirm=m=>c(trs(m));window.prompt=(m,d)=>p(trs(m),d);trn(document.body);if(typeof MutationObserver!=='undefined')new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(trn))).observe(document.body,{childList:true,subtree:true})}
+function setLang(l){localStorage.lang=l;location.reload()}
+const langCard=()=>`<div class=card><b>Bahasa / Language</b><div class=chips style="margin-top:8px"><button class="ch ${LANG==='id'?'on':''}" onclick="setLang('id')">Indonesia</button><button class="ch ${LANG==='en'?'on':''}" onclick="setLang('en')">English</button></div></div>`;
+function ordSett(){const all=(sett2()+'\n'+sett3()+'\n'+langCard()).split(/\n(?=<div class=card>)/),pk=t=>all.find(x=>x.includes('<b>'+t+'</b>'))||'';return['Target tabungan','Tagihan rutin','Autodebit','Kendaraan','Pengingat servis','Bahasa / Language','Sistem'].map(pk).join('\n')}
+function fabMenu(){pop(`<b style="font-size:17px">Tambah</b><button class=btn onclick="closeDet();openForm()">📝 Tambah Transaksi</button><button class=btn onclick="closeDet();openFuel()">⛽ Isi Bensin</button><button class=btn onclick="closeDet();openMotor()">🔧 Tambah Part</button>`)}
 function render(){const m=$('#main');document.body.dataset.v=cfg?V:'login';$('#n1').className=(V==='home'||V==='rp')?'on':'';$('#n2').className=V==='hist'?'on':'';$('#n3').className=V==='set'?'on':'';$('#n4').className=V==='mt'?'on':'';
  if(!cfg)return setup();if(!D){m.innerHTML='<div class=sk></div><div class=sk></div><div class=sk></div>';return}
  m.innerHTML=V==='home'?filters()+home():V==='rp'?filters()+home(1):V==='hist'?hist():V==='mt'?motorV():sett();if(V==='hist')hl();if(V==='mt')prv();document.querySelectorAll('.trs').forEach(e=>e.scrollLeft=e.scrollWidth)}
@@ -326,5 +567,5 @@ async function del(){if(!confirm(`Hapus "${f.desc}" (${rp(f.amt)})?\nTindakan in
  try{await api('del',{id:f.id});const g={...f};D.tx=D.tx.filter(t=>t.id!==g.id);cs();closeForm();render();undo(g)}catch(x){toast('Gagal menghapus: '+x.message,0)}}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 if(localStorage.d){try{D=JSON.parse(localStorage.d);prep()}catch(e){}}
-render();load();
+initLang();render();load();
 </script></body></html>
