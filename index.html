@@ -135,7 +135,14 @@ html.dk .mvk,html.ol .mvk{--mg:#7bc96f;--mr:#f0786a;--ms:#7da4ff;--mgb:rgba(160,
 .bttr i{display:block;height:100%;border-radius:9px;transition:width .6s}.bttr i.ok,.bttr i.na{background:var(--g)}.bttr i.wn{background:var(--wr)}.bttr i.er{background:var(--er)}
 .btb u{position:absolute;top:-4px;height:18px;margin-left:-1.5px}
 .btf{display:grid;grid-template-columns:1.45fr 1fr;gap:10px;align-items:start}.btl{display:flex;gap:10px;align-items:flex-start;white-space:nowrap}.btl>b{font-weight:800}.btl span{color:var(--m)}.btl span b{color:var(--t);font-weight:700}.btl span b.ex{color:var(--er)}.btr{color:var(--m)}
-.bt .nw{white-space:nowrap}</style></head><body><div id=sp><div style="text-align:center"><div class=lm><svg viewBox="90 100 332 332" width=42 height=42 fill=none stroke=#fff stroke-width=38 stroke-linecap=round stroke-linejoin=round><path d="M316.4 135.3A135 135 0 1 1 149.8 172.7"/><path d="M190.3 291L256 201L321.7 291"/></svg></div><div style="font-size:34px;font-weight:800;letter-spacing:-1px">Arta</div></div></div>
+.bt .nw{white-space:nowrap}.dn{--fs:14px;font-size:var(--fs);padding:16px}.dn *:not(.ci):not(svg):not(path):not(circle){font-size:var(--fs)}.dn h2{margin:0;font-weight:800;line-height:1.3}.dnd0,.dnm{color:var(--m);margin:2px 0 8px}
+.dnw{position:relative;width:min(100%,260px);aspect-ratio:1;margin:10px auto 16px}.dnw svg{position:absolute;inset:0;width:100%;height:100%}.dnk{fill:none;cursor:pointer;transition:opacity .2s}
+.dn.sel .dnk{opacity:.28}.dn.sel .dnk.pk{opacity:1}
+.dnct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;pointer-events:none;padding:0 24%;text-align:center}
+.dnct i{width:12px;height:12px;border-radius:50%;background:var(--a);margin-bottom:2px}.dnct b{font-weight:800}.dnct span{color:var(--m);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dnr{display:grid;grid-template-columns:38px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:8px 6px;border-radius:14px;cursor:pointer;transition:opacity .2s,background .2s}.dnr .ci{grid-row:auto}
+.dn.sel .dnr{opacity:.45}.dn.sel .dnr.pk{opacity:1;background:rgba(127,127,127,.12)}
+.dnx{min-width:0}.dnx b,.dnx div{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dnx b{font-weight:600}.dnx div{color:var(--m)}.dnp{color:var(--m);text-align:right;white-space:nowrap}.dnr>b.ex{white-space:nowrap;text-align:right}</style></head><body><div id=sp><div style="text-align:center"><div class=lm><svg viewBox="90 100 332 332" width=42 height=42 fill=none stroke=#fff stroke-width=38 stroke-linecap=round stroke-linejoin=round><path d="M316.4 135.3A135 135 0 1 1 149.8 172.7"/><path d="M190.3 291L256 201L321.7 291"/></svg></div><div style="font-size:34px;font-weight:800;letter-spacing:-1px">Arta</div></div></div>
 <header><h1>Arta</h1><div><button class=ib id=pq onclick="syncNow()" title="Menunggu terkirim, ketuk untuk kirim ulang" style="display:none;width:auto;padding:0 11px;font-size:14px;font-weight:700">⏳ <span id=pqn></span></button><button class=ib onclick="out()" title="Putuskan koneksi">⏻</button></div></header>
 <div id=ptr class=ptr>⟳</div><main id=main></main>
 <nav><button id=n1 onclick="go('home')"><svg class=ni viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Beranda</button><button id=n4 onclick="go('mt')"><svg class=ni viewBox="0 0 24 24"><path d="M5 17h14M6 17l1.5-6h9L18 17M7.5 17v2.5M16.5 17v2.5M8.5 14h.01M15.5 14h.01"/></svg>Kendaraan</button><button id=n2 onclick="go('hist')"><svg class=ni viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Riwayat</button><button id=n3 onclick="go('set')"><svg class=ni viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Pengaturan</button></nav><button class="fab" onclick="fabMenu()" aria-label="Tambah"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -217,6 +224,27 @@ function btH(a,b,n,el,cs,r){const q=LANG==='en',tx=(i,en)=>q?en:i,left=Math.max(
 ${B?`<div class=btmu>${tx('dari ','of ')}${rpc(B)}</div><div class=btsm>${rem>=0?`${tx('Sisa','Left')} <b>${rpc(rem)}</b>`:`${tx('Lebih','Over')} <b class=ex>${rpc(-rem)}</b> ${tx('dari anggaran','over budget')}`}${left>0?' '+tx(`untuk ${left} hari lagi`,`for ${left} more days`):' · '+tx('periode selesai','period ended')}</div>${left>0?`<div class=btk><u></u>${tx('garis: batas wajar hari ini','line: fair pace today')} (${Math.round(pace*100)}%)</div>`:''}`
  :`<div class="btmu tp" onclick="go('set')">${tx('Belum ada anggaran. Atur di Pengaturan ›','No budget yet. Set it in Settings ›')}</div>`}
 <div class=btls>${L.map(row).join('')}</div></div>`}
+/* ===== 10 pengeluaran terbesar: donat bersegmen membulat + daftar (laporan lengkap) ===== */
+let DNT=null;
+const DNC=['#5b8fd9','#a98be0','#e0955b','#4fae85','#d1a93c','#c97b4d','#9b8b78','#e06f8b','#5bbcc9','#8f9bb3'],
+jt1=n=>n>=1e9?(n/1e9).toFixed(1).replace('.',',')+' M':n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' jt':n>=1e3?Math.round(n/1e3)+' rb':String(Math.round(n));
+function dnH(a,b,e,r){const q=LANG==='en',tx=(i,en)=>q?en:i,fd=s=>new Date(s).toLocaleDateString(LC,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}),
+ all=D.tx.filter(t=>t.type==='Pengeluaran'&&!t.sav&&!D.tb.includes(t.cat)&&t.date>=a&&t.date<=b).sort((x,y)=>y.amt-x.amt),top=all.slice(0,10),title=tx('10 pengeluaran terbesar','Top 10 expenses');
+ if(!top.length||!r.ex){DNT=null;return`<div class="card dn" translate=no><h2>${title}</h2><p class=dnm>${tx('Belum ada pengeluaran di periode ini.','No expenses in this period.')}</p></div>`}
+ const S=top.map((t,i)=>{const k=CI[t.cat]||[];return{n:t.desc,v:t.amt,c:k[1]||DNC[i%10],em:k[0]||'•',sub:`${t.cat} · ${t.date.slice(8)}/${t.date.slice(5,7)}`}}),rest=r.ex-top.reduce((s,t)=>s+t.amt,0);
+ if(rest>.5)S.push({n:tx('Lainnya','Others'),v:rest,c:'#7a809e',em:'…',sub:`${all.length-top.length} ${tx('transaksi','transactions')}`});
+ const tot=S.reduce((s,x)=>s+x.v,0),R=82,sw=15,cap=sw/2/R*180/Math.PI,gap=3.5,P=d=>[100+R*Math.cos(d*Math.PI/180),100+R*Math.sin(d*Math.PI/180)],f=n=>n.toFixed(2);let ang=-90;
+ const arcs=S.map((x,i)=>{const sw0=x.v/tot*360;let s0=ang+gap/2+cap,s1=ang+sw0-gap/2-cap;const mid=ang+sw0/2;ang+=sw0;
+  if(S.length===1)return`<circle class=dnk data-i=0 cx=100 cy=100 r=${R} stroke="${x.c}" stroke-width=${sw} onclick="dnS(0)"/>`;
+  if(s1<=s0){s0=mid-.05;s1=mid+.05}const[p,z]=[P(s0),P(s1)];return`<path class=dnk data-i=${i} d="M${f(p[0])} ${f(p[1])}A${R} ${R} 0 ${s1-s0>180?1:0} 1 ${f(z[0])} ${f(z[1])}" stroke="${x.c}" stroke-width=${sw} stroke-linecap=round onclick="dnS(${i})"/>`}).join('');
+ DNT={S,tot,i:-1,total:jt1(r.ex),lbl:tx('Total pengeluaran','Total spending')};
+ return`<div class="card dn" id=dnc translate=no><h2>${title}</h2><div class=dnd0>${fd(a)} – ${fd(e)}</div>
+<div class=dnw><svg viewBox="0 0 200 200"><circle cx=100 cy=100 r=62 fill=none stroke="var(--bt)" stroke-width=1.2 />${arcs}</svg><div class=dnct><i id=dnd></i><b id=dnv>${DNT.total}</b><span id=dnl>${DNT.lbl}</span></div></div>
+${S.map((x,i)=>`<div class=dnr data-i=${i} onclick="dnS(${i})"><span class=ci style="background:${x.c}26;color:${x.c}">${x.em}</span><div class=dnx><b>${esc(x.n)}</b><div>${esc(x.sub)}</div></div><span class=dnp>${x.v/tot*100<1?'<1':Math.round(x.v/tot*100)}%</span><b class=ex>${rpc(x.v)}</b></div>`).join('')}</div>`}
+/* ketuk segmen / baris: sorot dan tampilkan nilainya di tengah; ketuk lagi untuk kembali ke total */
+function dnS(i){const c=$('#dnc');if(!c||!DNT)return;DNT.i=DNT.i===i?-1:i;const s=DNT.S[DNT.i],sel=DNT.i>=0;c.classList.toggle('sel',sel);
+ c.querySelectorAll('[data-i]').forEach(e=>e.classList.toggle('pk',sel&&+e.dataset.i===DNT.i));
+ $('#dnd').style.background=sel?s.c:'';$('#dnv').textContent=sel?jt1(s.v):DNT.total;$('#dnl').textContent=sel?s.n:DNT.lbl}
 function filters(){const c=[['gaji','Periode Gaji'],['hari','Hari ini'],['minggu','Minggu ini'],['bulan','Bulan ini'],['custom','Custom']];
  return`<div style="display:flex;gap:8px"><select style="flex:none;width:auto" onchange="F.m=this.value;render()">${c.map(x=>`<option value=${x[0]} ${F.m===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select>`+
  (F.m==='gaji'?`<select style="flex:1;min-width:0" onchange="F.pi=+this.value;render()">${D.per.map((p,i)=>`<option value=${i} ${i===F.pi?'selected':''}>${esc(p[2])} (${dd(p[0])} – ${p[1]>'2090'?'berjalan':dd(p[1])})</option>`).join('')}</select>`:'')+`</div>`+
@@ -233,7 +261,7 @@ function home(w){let X;const G=F.m==='gaji',[a,b]=range(),r=agg(a,b),[pa,pb,pl]=
  X=ext(a,b,r,el,G);return w?`<button class=ch style="margin:6px 0" onclick="go('home')">‹ Kembali ke Beranda</button>
 <div class="card tp" onclick="RVI=-1;go('rv')" style="display:flex;align-items:center;gap:12px"><span class=ci style="background:rgba(155,92,255,.18)">📋</span><div style="flex:1"><b>Rapor periode ›</b><div class=mu>Ringkasan, anggaran, dan saran per periode</div></div></div>
 ${X.bf}
-<div class=card><b>10 pengeluaran terbesar</b>${t10.map(t=>`<div class=it><div class=g>${ci(t.cat)}<b>${esc(t.desc)}</b><div class=mu>${dmy(t.date)} · ${esc(t.cat)}${t.method?' · '+esc(t.method):''}</div></div><b class=ex>${rp(t.amt)}</b></div>`).join('')}</div>
+${dnH(a,b,e,r)}
 <div class=card><b>Tren 6 periode</b><div class=tbl><table><tr><th>Periode</th><th>Pendapatan</th><th>Konsumsi</th><th>Tabungan</th><th>Sisa</th><th>SR</th></tr>${pr}</table></div></div>
 <div class=card><b>Pengeluaran per metode bayar</b>${mt.map(([m,v])=>`<div class=br><span>${esc(m)}</span><div class=bar><i style="width:${v/r.ex*100}%"></i></div><span class=r style="width:92px">${rp(v)}</span></div>`).join('')}</div>
 ${yr()}`:`${rvBanner()}${mvkH(a,e,b,r,p)}
