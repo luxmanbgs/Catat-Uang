@@ -231,13 +231,12 @@ jt1=n=>n>=1e9?(n/1e9).toFixed(1).replace('.',',')+' M':n>=1e6?(n/1e6).toFixed(1)
 function dnH(a,b,e,r){const q=LANG==='en',tx=(i,en)=>q?en:i,fd=s=>new Date(s).toLocaleDateString(LC,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}),
  all=D.tx.filter(t=>t.type==='Pengeluaran'&&!t.sav&&!D.tb.includes(t.cat)&&t.date>=a&&t.date<=b).sort((x,y)=>y.amt-x.amt),top=all.slice(0,10),title=tx('10 pengeluaran terbesar','Top 10 expenses');
  if(!top.length||!r.ex){DNT=null;return`<div class="card dn" translate=no><h2>${title}</h2><p class=dnm>${tx('Belum ada pengeluaran di periode ini.','No expenses in this period.')}</p></div>`}
- const S=top.map((t,i)=>{const k=CI[t.cat]||[];return{n:t.desc,v:t.amt,c:k[1]||DNC[i%10],em:k[0]||'•',sub:`${t.cat} · ${t.date.slice(8)}/${t.date.slice(5,7)}`}}),rest=r.ex-top.reduce((s,t)=>s+t.amt,0);
- if(rest>.5)S.push({n:tx('Lainnya','Others'),v:rest,c:'#7a809e',em:'…',sub:`${all.length-top.length} ${tx('transaksi','transactions')}`});
+ const S=top.map((t,i)=>{const k=CI[t.cat]||[];return{n:t.desc,v:t.amt,c:k[1]||DNC[i%10],em:k[0]||'•',sub:`${t.cat} · ${t.date.slice(8)}/${t.date.slice(5,7)}`}});
  const tot=S.reduce((s,x)=>s+x.v,0),R=82,sw=15,cap=sw/2/R*180/Math.PI,gap=3.5,P=d=>[100+R*Math.cos(d*Math.PI/180),100+R*Math.sin(d*Math.PI/180)],f=n=>n.toFixed(2);let ang=-90;
  const arcs=S.map((x,i)=>{const sw0=x.v/tot*360;let s0=ang+gap/2+cap,s1=ang+sw0-gap/2-cap;const mid=ang+sw0/2;ang+=sw0;
   if(S.length===1)return`<circle class=dnk data-i=0 cx=100 cy=100 r=${R} stroke="${x.c}" stroke-width=${sw} onclick="dnS(0)"/>`;
   if(s1<=s0){s0=mid-.05;s1=mid+.05}const[p,z]=[P(s0),P(s1)];return`<path class=dnk data-i=${i} d="M${f(p[0])} ${f(p[1])}A${R} ${R} 0 ${s1-s0>180?1:0} 1 ${f(z[0])} ${f(z[1])}" stroke="${x.c}" stroke-width=${sw} stroke-linecap=round onclick="dnS(${i})"/>`}).join('');
- DNT={S,tot,i:-1,total:jt1(r.ex),lbl:tx('Total pengeluaran','Total spending')};
+ DNT={S,tot,i:-1,total:jt1(tot),lbl:tx('Total 10 terbesar','Top 10 total')};
  return`<div class="card dn" id=dnc translate=no><h2>${title}</h2><div class=dnd0>${fd(a)} – ${fd(e)}</div>
 <div class=dnw><svg viewBox="0 0 200 200"><circle cx=100 cy=100 r=62 fill=none stroke="var(--bt)" stroke-width=1.2 />${arcs}</svg><div class=dnct><i id=dnd></i><b id=dnv>${DNT.total}</b><span id=dnl>${DNT.lbl}</span></div></div>
 ${S.map((x,i)=>`<div class=dnr data-i=${i} onclick="dnS(${i})"><span class=ci style="background:${x.c}26;color:${x.c}">${x.em}</span><div class=dnx><b>${esc(x.n)}</b><div>${esc(x.sub)}</div></div><span class=dnp>${x.v/tot*100<1?'<1':Math.round(x.v/tot*100)}%</span><b class=ex>${rpc(x.v)}</b></div>`).join('')}</div>`}
