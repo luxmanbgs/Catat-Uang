@@ -154,7 +154,10 @@ html.dk .mvk,html.ol .mvk{--mg:#7bc96f;--mr:#f0786a;--ms:#7da4ff;--mgb:rgba(160,
 #tpb{position:fixed;top:0;left:0;width:100%;height:3px;z-index:100;pointer-events:none;opacity:0;transition:opacity .2s;background:linear-gradient(90deg,transparent,var(--a),transparent) no-repeat;background-size:45% 100%;animation:tpb 1.1s linear infinite}#tpb.on{opacity:1}
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes tpb{from{background-position:-50% 0}to{background-position:150% 0}}
 .skr{display:flex;align-items:center;gap:12px;padding:10px 0}.skg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media(prefers-reduced-motion:reduce){.hs i,#tpb{animation:none}#tpb{background-size:100% 100%;background-position:0 0}}</style></head><body><div id=sp><div style="text-align:center"><div class=lm><svg viewBox="90 100 332 332" width=42 height=42 fill=none stroke=#fff stroke-width=38 stroke-linecap=round stroke-linejoin=round><path d="M316.4 135.3A135 135 0 1 1 149.8 172.7"/><path d="M190.3 291L256 201L321.7 291"/></svg></div><div style="font-size:34px;font-weight:800;letter-spacing:-1px">Arta</div></div></div>
+@media(prefers-reduced-motion:reduce){.hs i,#tpb{animation:none}#tpb{background-size:100% 100%;background-position:0 0}}.qkp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 6px;min-height:58px}.qkk{width:100%;font-weight:700}
+.qkc{position:relative;display:inline-flex;align-items:center;padding:8px 12px;border-radius:999px;border:1px solid var(--bt);font-size:14px;white-space:nowrap;overflow:hidden;max-width:100%}.qkc>span{overflow:hidden;text-overflow:ellipsis}.qkc.bad{border-color:var(--ex);color:var(--ex)}
+.qkc select,.qkc input,.qkc button{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;padding:0;border:0;font-size:16px;cursor:pointer}
+.qkw{width:100%;color:var(--wr);font-size:13px;line-height:1.4}.qkh{width:100%;color:var(--m);font-size:13px;line-height:1.7}</style></head><body><div id=sp><div style="text-align:center"><div class=lm><svg viewBox="90 100 332 332" width=42 height=42 fill=none stroke=#fff stroke-width=38 stroke-linecap=round stroke-linejoin=round><path d="M316.4 135.3A135 135 0 1 1 149.8 172.7"/><path d="M190.3 291L256 201L321.7 291"/></svg></div><div style="font-size:34px;font-weight:800;letter-spacing:-1px">Arta</div></div></div>
 <div id=tpb></div><header><h1>Arta</h1><div><span id=hs class=hs hidden translate=no onclick="hsTap()"></span><button class=ib id=pq onclick="syncNow()" title="Menunggu terkirim, ketuk untuk kirim ulang" style="display:none;width:auto;padding:0 11px;font-size:14px;font-weight:700">⏳ <span id=pqn></span></button></div></header>
 <div id=ptr class=ptr>⟳</div><main id=main></main>
 <nav><button id=n1 onclick="go('home')"><svg class=ni viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Beranda</button><button id=n4 onclick="go('mt')"><svg class=ni viewBox="0 0 24 24"><path d="M5 17h14M6 17l1.5-6h9L18 17M7.5 17v2.5M16.5 17v2.5M8.5 14h.01M15.5 14h.01"/></svg>Kendaraan</button><button id=n2 onclick="go('hist')"><svg class=ni viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Riwayat</button><button id=n3 onclick="go('set')"><svg class=ni viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Pengaturan</button></nav><button class="fab" onclick="fabMenu()" aria-label="Tambah"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -340,6 +343,92 @@ function skel(){switch(V){
  case'mt':return skb(130,'100%',24,'12px 0')+skb(160,'100%',24,'12px 0')+skb(160,'100%',24,'12px 0');
  case'set':return skb(18,'40%',6,'6px 0 14px')+[3,2].map(n=>`<div class="card skc">${[...Array(n)].map(()=>`<div class=skr>${skb(36,'36px',11,'0')}<div style="flex:1">${skb(13,'50%',6,'0 0 8px')}${skb(11,'30%',6,'0')}</div></div>`).join('')}</div>`).join('');
  default:return skb(46,'58%',16,'0 0 12px')+`<div class="card skc">${skb(14,'34%',6,'0 0 8px')}${skb(12,'58%',6,'0 0 14px')}${skb(12,'30%',6,'0 0 6px')}${skb(16,'42%',6,'0 0 14px')}${skb(190,'calc(100% + 32px)',14,'0 -16px 12px')}${skb(12,'60%',6,'0 0 14px')}<div class=skg>${[1,2,3,4].map(()=>skb(68,'',16,'0')).join('')}</div></div><div class="card skc">${skb(14,'30%',6,'0 0 12px')}${skb(110,'100%',14,'0')}</div>`}}
+/* ===== Catat cepat: satu kalimat → transaksi / pemasukan / bensin / part (aturan sederhana di HP, tanpa AI & tanpa kirim data) ===== */
+let QK=null;
+const qkTitle=s=>s.replace(/\p{L}[\p{L}\p{N}]*/gu,w=>w[0].toUpperCase()+w.slice(1)),qkEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function qkParse(raw){const t0=(raw||'').trim();if(!t0)return null;const tx=stx,W=[];let s=' '+t0.toLowerCase().replace(/\s+/g,' ')+' ',m;
+ const P={kind:'tx',type:'Pengeluaran',amt:0,desc:'',cat:'',method:'',date:today(),motor:'',ron:0,km:0,part:'',sync:true,W},cut=re=>{const x=s.match(re);if(x)s=s.replace(re,' ');return x};
+ s=s.replace(/\brp\.?\s*(?=\d)/g,' ');
+ /* jenis catatan */
+ if(cut(/\s(part|sparepart|spare part)\s/))P.kind='part';
+ else if(/\s(bensin|bbm|pertalite|pertamax|vpower|v-power)\s/.test(s)){P.kind='fuel';cut(/\s(bensin|bbm)\s/)}
+ else if(/\s(gaji|bonus|terima|pemasukan|masuk|dapat)\s/.test(s))P.type='Pemasukan';
+ if(cut(/\skemarin\s/))P.date=addD(today(),-1);cut(/\shari ini\s/);
+ /* bensin: jenis BBM & km */
+ if(P.kind==='fuel'){if(m=cut(/\sron\s*(90|92|95|98)\s/))P.ron=+m[1];
+  else if(cut(/\spertamax turbo\s/))P.ron=98;else if(cut(/\spertalite\s/))P.ron=90;else if(cut(/\spertamax\s/))P.ron=92;else if(cut(/\sv-?power\s/))P.ron=95;
+  if(m=cut(/\skm\.?\s*(\d[\d.]*)\s/)||cut(/\s(\d[\d.]*)\s*km\s/))P.km=+m[1].replace(/\./g,'')||0}
+ /* metode bayar: harus persis sama dengan nama di daftar metode */
+ for(const n of [...D.met].sort((a,b)=>b.length-a.length)){const re=new RegExp('\\s'+qkEsc(n.toLowerCase())+'\\s');if(re.test(s)){P.method=n;s=s.replace(re,' ');break}}
+ /* kendaraan (bensin/part): nama lengkap dulu, lalu sebagian kata */
+ const M=D.cfg.motors||[];
+ if(P.kind!=='tx'){const C=[];for(const n of M){const nl=n.toLowerCase();if(s.includes(' '+nl+' ')){C.push([n,nl,1])}}
+  if(!C.length){const tk=s.trim().split(' ').filter(x=>x.length>=3&&!/^\d+$/.test(x));for(const n of M){const ps=n.toLowerCase().split(' '),h=tk.find(k=>ps.some(p=>p===k||p.startsWith(k)));if(h)C.push([n,h,0])}}
+  if(C.length){P.motor=C[0][0];if(C.length>1)W.push(tx('Kendaraan ambigu, pilih di bawah','Ambiguous vehicle, choose below'));C.forEach(c=>{s=s.replace(' '+c[1]+' ',' ')})}
+  else{P.motor=M.includes(MV)?MV:(M[0]||'');if(!M.length)W.push(tx('Belum ada kendaraan di Pengaturan','No vehicles in Settings yet'))}}
+ /* nominal */
+ const U=[],Dd=[],Pl=[];
+ s=s.replace(/(\d+(?:[.,]\d+)?)\s*(jt|jta|juta|rb|ribu|k)\b/g,(x,n,u)=>{U.push(Math.round(parseFloat(n.replace(',','.'))*(/^(jt|jta|juta)$/.test(u)?1e6:1e3)));return' '});
+ s=s.replace(/\b\d{1,3}(?:\.\d{3})+\b/g,x=>{Dd.push(+x.replace(/\./g,''));return' '});
+ s=s.replace(/\b\d{4,}\b/g,x=>{Pl.push(+x);return' '});
+ if(P.kind==='fuel'){const A=[...U,...Dd];
+  if(A.length){P.amt=A[0];if(A.length>1)W.push(tx('Lebih dari satu nominal, periksa','More than one amount, please check'));if(!P.km&&Pl.length)P.km=Math.max(...Pl)}
+  else if(P.km&&Pl.length)P.amt=Pl[0];
+  else if(Pl.length===1)P.amt=Pl[0];
+  else if(Pl.length>1){const a=[...Pl].sort((x,y)=>x-y);P.amt=a[0];P.km=a[a.length-1];W.push(tx('Periksa nominal dan km','Check the amount and odometer'))}}
+ else{const A=[...U,...Dd,...Pl];if(A.length===1)P.amt=A[0];else if(A.length>1)W.push(tx('Lebih dari satu angka, nominal tidak diisi','More than one number, amount left empty'))}
+ /* sisa kata → deskripsi / nama part */
+ const rest=s.replace(/\b(di|ke|dari|untuk|buat|dan|dengan|sebesar|rp)\b/g,' ').replace(/[^\p{L}\p{N}\s&'+\-]/gu,' ').replace(/\s+/g,' ').trim();
+ if(P.kind==='fuel'){P.desc='Bensin '+P.motor;if(rest)W.push(tx('Tidak dikenali: ','Not recognised: ')+rest)}
+ else if(P.kind==='part'){P.part=qkTitle(rest);P.desc=P.part}
+ else P.desc=qkTitle(rest);
+ /* tebakan kategori & metode dari riwayat */
+ if(P.kind==='tx'){const cats=(P.type==='Pemasukan'?D.inc:D.exp).map(x=>x[0]),H=D.tx.filter(x=>x.type===P.type).slice(-800),dl=P.desc.toLowerCase(),ex=H.filter(x=>x.desc.toLowerCase()===dl&&cats.includes(x.cat));
+  if(ex.length){const c={};ex.forEach(x=>c[x.cat]=(c[x.cat]||0)+1);P.cat=Object.entries(c).sort((a,b)=>b[1]-a[1])[0][0];
+   if(!P.method){const mc={};ex.forEach(x=>{if(D.met.includes(x.method))mc[x.method]=(mc[x.method]||0)+1});const bm=Object.entries(mc).sort((a,b)=>b[1]-a[1])[0];if(bm)P.method=bm[0]}}
+  else if(dl){const tk=dl.split(' ').filter(w=>w.length>=3),sc={},wd=x=>x.toLowerCase().split(/[^\p{L}\p{N}]+/u);
+   H.forEach(x=>{const hw=wd(x.desc);tk.forEach(k=>{if(hw.includes(k)&&cats.includes(x.cat))sc[x.cat]=(sc[x.cat]||0)+1})});
+   cats.forEach(c=>{const cw=wd(c);tk.forEach(k=>{if(cw.includes(k))sc[c]=(sc[c]||0)+3})});
+   const b=Object.entries(sc).sort((a,c)=>c[1]-a[1])[0];if(b)P.cat=b[0]}}
+ if(P.kind==='fuel'&&!P.ron)P.ron=+localStorage.ron||0;
+ if(!P.method)P.method=localStorage.lm||D.met[0]||'';
+ /* koreksi manual lewat chip bertahan selama kalimat diubah */
+ const o=QK?QK.ov:{};['cat','method','motor','date'].forEach(k=>{if(o[k]!==undefined)P[k]=o[k]});if(o.ron!==undefined)P.ron=o.ron;if(o.sync!==undefined)P.sync=o.sync;
+ return P}
+const qkOk=P=>!!P&&P.amt>0&&(P.kind==='fuel'?!!P.motor:P.kind==='part'?!!(P.part&&P.motor):!!(P.desc&&P.cat));
+function qkChips(P){const tx=stx,cl=(ic,txt,ctl,bad)=>`<label class="qkc${bad?' bad':''}"><span>${ic} ${esc(txt)}</span>${ctl||''}</label>`,
+ sl=(o,cur,k,ph)=>`<select onchange="qkOv('${k}',this.value)">${ph?`<option value="">${ph}</option>`:''}${o.map(x=>`<option ${x===cur?'selected':''}>${esc(x)}</option>`).join('')}</select>`,
+ kn={tx:P.type==='Pemasukan'?'💰 '+tx('Pemasukan','Income'):'📝 '+tx('Pengeluaran','Expense'),fuel:'⛽ '+tx('Isi bensin','Fuel'),part:'🔧 '+tx('Tambah part','Add part')}[P.kind],M=D.cfg.motors||[],cats=(P.type==='Pemasukan'?D.inc:D.exp).map(x=>x[0]);
+ let h=`<div class=qkk>${kn}</div>${cl('💵',P.amt?rpc(P.amt):tx('Nominal?','Amount?'),'',!P.amt)}`;
+ if(P.kind==='tx')h+=cl('✏️',P.desc||tx('Deskripsi?','Description?'),'',!P.desc)+cl('📂',P.cat||tx('Kategori?','Category?'),sl(cats,P.cat,'cat',tx('Pilih kategori…','Choose category…')),!P.cat);
+ if(P.kind==='part')h+=cl('🔧',P.part||tx('Nama part?','Part name?'),'',!P.part);
+ if(P.kind!=='tx')h+=cl('🛵',P.motor||tx('Kendaraan?','Vehicle?'),sl(M,P.motor,'motor'),!P.motor);
+ if(P.kind==='fuel')h+=cl('⛽',P.ron?'RON '+P.ron:'RON?',sl(['90','92','95','98'],String(P.ron),'ron',tx('Tanpa RON','No RON')))+(P.km?cl('🧭','Km '+P.km.toLocaleString('id-ID')):'');
+ h+=cl('💳',P.method||tx('Metode?','Method?'),sl(D.met,P.method,'method'))+cl('📅',dlb(P.date),`<input type=date value="${P.date}" onchange="qkOv('date',this.value||'${P.date}')">`);
+ if(P.kind==='part')h+=cl(P.sync?'☑':'☐',tx('Catat juga di Transaksi','Also record in Transactions'),`<button type=button onclick="qkOv('sync',${!P.sync})"></button>`);
+ const w=[...P.W];if(P.kind==='fuel'&&P.km&&P.motor){const l=lastKm(P.motor,P.date,'');if(l&&P.km<l)w.push(tx('Km lebih kecil dari km terakhir ('+l.toLocaleString('id-ID')+' km)','Odometer is lower than the last record ('+l.toLocaleString('id-ID')+' km)'));else if(l&&P.km-l>1500)w.push(tx('Selisih '+(P.km-l).toLocaleString('id-ID')+' km dari isi terakhir, pastikan benar','Gap of '+(P.km-l).toLocaleString('id-ID')+' km since the last fill-up, please check'))}
+ if(P.kind==='tx'&&P.desc&&!P.cat)w.push(tx('Kategori belum ketemu dari riwayat, pilih manual','Category not found in your history, pick one'));
+ return h+w.map(x=>`<div class=qkw>⚠ ${esc(x)}</div>`).join('')}
+function qkP(){const e=$('#qk');if(!e)return;const P=QK.P=qkParse(e.value),pv=$('#qkp'),b=$('#qks'),tx=stx;
+ pv.innerHTML=P?qkChips(P):`<div class=qkh>${tx('Contoh','Examples')}:<br>kopi 25rb gopay<br>bensin pertalite 30rb 12500<br>part velg mio 1,5jt cc<br>gaji 8jt bca</div>`;if(b)b.disabled=!qkOk(P)}
+function qkOv(k,v){QK.ov[k]=k==='ron'?+v||0:k==='sync'?v===true||v==='true':v;qkP()}
+function openQuick(){QK={ov:{},P:null,busy:0};const tx=stx;
+ pop(`<div translate=no><b style="font-size:17px">⚡ ${tx('Catat Cepat','Quick Entry')}</b><input id=qk autocomplete=off autocapitalize=off enterkeyhint=done placeholder="${tx('mis. kopi 25rb gopay','e.g. coffee 25k gopay')}" oninput="qkOv0()" onkeydown="if(event.key==='Enter')qkSave()"><div id=qkp class=qkp></div><div class=sv><button class="btn c" onclick="qkOpen()">${tx('Buka di form lengkap','Open full form')}</button><button class=btn id=qks onclick="qkSave()" disabled>${tx('✓ Simpan','✓ Save')}</button></div></div>`,1);
+ setTimeout(()=>{const e=$('#qk');if(e)e.focus();qkP()},80)}
+function qkOv0(){qkP()}
+function qkOpen(){const P=QK&&QK.P;closeDet();
+ if(!P)return openForm();
+ if(P.kind==='fuel')openFuel(null,{v:P.motor,date:P.date,method:P.method,amt:P.amt,ron:P.ron,km:P.km});
+ else if(P.kind==='part')openMotor(null,{m:P.motor,b:P.date,method:P.method,amt:P.amt,part:P.part,sync:P.sync});
+ else openForm(null,{type:P.type,amt:P.amt,cat:P.cat,desc:P.desc,date:P.date,method:P.method})}
+async function qkSave(){const P=QK&&QK.P;if(!qkOk(P)||QK.busy)return;QK.busy=1;const b=$('#qks');if(b){b.disabled=1;b.textContent=stx('Menyimpan…','Saving…')}
+ try{let sent;const id=nid();
+  if(P.kind==='part'){const t={motor:P.motor,part:P.part,merek:'',harga:P.amt,beli:P.date,pasang:'',method:P.method,sync:P.sync};sent=await qs('madd',id,t);localStorage.lm=P.method;
+   if(sent){closeDet();await load()}else{mtL({k:'madd',id,t});cs();closeDet();render()}}
+  else{const f1=P.kind==='fuel',t=f1?{type:'Pengeluaran',cat:'Transport',amt:P.amt,desc:'Bensin '+P.motor,date:P.date,method:P.method,note:'⛽ '+P.motor+(P.ron?' · RON '+P.ron:'')+(P.km?' · '+P.km.toLocaleString('id-ID')+' km':''),sav:''}:{type:P.type,cat:P.cat,amt:P.amt,desc:P.desc,date:P.date,method:P.method,note:'',sav:''};
+   sent=await qs('add',id,t);D.tx=D.tx.filter(x=>x.id!==id);D.tx.push({...t,id});localStorage.lm=P.method;if(f1&&P.ron)localStorage.ron=P.ron;cs();closeDet();render()}
+  toast(sent?'Tersimpan ✓':qm())}
+ catch(x){QK.busy=0;if(b){b.disabled=0;b.textContent=stx('✓ Simpan','✓ Save')}toast('Gagal menyimpan: '+x.message,0)}}
 function filters(){const c=[['gaji','Periode Gaji'],['hari','Hari ini'],['minggu','Minggu ini'],['bulan','Bulan ini'],['custom','Custom']];
  return`<div style="display:flex;gap:8px"><select style="flex:none;width:auto" onchange="F.m=this.value;render()">${c.map(x=>`<option value=${x[0]} ${F.m===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select>`+
  (F.m==='gaji'?`<select style="flex:1;min-width:0" onchange="F.pi=+this.value;render()">${D.per.map((p,i)=>`<option value=${i} ${i===F.pi?'selected':''}>${esc(p[2])} (${dd(p[0])} – ${p[1]>'2090'?'berjalan':dd(p[1])})</option>`).join('')}</select>`:'')+`</div>`+
@@ -556,7 +645,7 @@ function fl(){const F=fuel(MV).reverse();pop(`<b style="font-size:17px">⛽ Semu
 function rsel(r){RONSEL=RONSEL===r?0:r;document.querySelectorAll('.rn').forEach(e=>e.classList.toggle('on',+e.dataset.r===RONSEL))}
 async function delFuel(id){const g={...D.tx.find(x=>x.id===id)};if(!confirm('Hapus catatan bensin '+rp(g.amt)+'?'))return;const un=dlk('#dv',stx('Menghapus…','Deleting…'));try{await qs('del',id);D.tx=D.tx.filter(x=>x.id!==id);cs();closeDet();render();undo(g)}catch(x){un();toast('Gagal menghapus: '+x.message,0)}}
 let LANG=localStorage.lang||'id',LC=LANG==='en'?'en-GB':'id-ID';
-const ENS=`Tambah Tagihan Rutin|Add Recurring Bill
+const ENS=`Catat Cepat|Quick Entry\nTambah Tagihan Rutin|Add Recurring Bill
 Ubah Tagihan Rutin|Edit Recurring Bill
 Tanggal jatuh tempo|Due day
 Pilih kategori…|Choose category…
@@ -857,7 +946,7 @@ function trn(n){if(n.nodeType===3){const v=trs(n.nodeValue);if(v!==n.nodeValue)n
 function initLang(){if(LANG!=='en')return;document.documentElement.lang='en';const c=window.confirm.bind(window),p=window.prompt.bind(window);window.confirm=m=>c(trs(m));window.prompt=(m,d)=>p(trs(m),d);trn(document.body);if(typeof MutationObserver!=='undefined')new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(trn))).observe(document.body,{childList:true,subtree:true})}
 function setLang(l){localStorage.lang=l;location.reload()}
 function closeFab(){const f=document.querySelector('#fm');if(f)f.remove();const b=document.querySelector('.fab');if(b)b.classList.remove('x')}
-function fabMenu(){if(document.querySelector('#fm'))return closeFab();const f=document.createElement('div');f.id='fm';f.innerHTML=`<div class=fs onclick="closeFab()"></div><div class=fa>${[['📝','Tambah Transaksi','openForm()'],['⛽','Isi Bensin','openFuel()'],['🔧','Tambah Part','openMotor()']].map((x,i)=>`<button style="animation-delay:${i*.05}s" onclick="closeFab();${x[2]}"><span>${x[0]}</span>${x[1]}</button>`).join('')}</div>`;document.body.append(f);const b=document.querySelector('.fab');if(b)b.classList.add('x')}
+function fabMenu(){if(document.querySelector('#fm'))return closeFab();const f=document.createElement('div');f.id='fm';f.innerHTML=`<div class=fs onclick="closeFab()"></div><div class=fa>${[['⚡','Catat Cepat','openQuick()'],['📝','Tambah Transaksi','openForm()'],['⛽','Isi Bensin','openFuel()'],['🔧','Tambah Part','openMotor()']].map((x,i)=>`<button style="animation-delay:${i*.05}s" onclick="closeFab();${x[2]}"><span>${x[0]}</span>${x[1]}</button>`).join('')}</div>`;document.body.append(f);const b=document.querySelector('.fab');if(b)b.classList.add('x')}
 let RVI=-1,RVS=[];
 function rvBanner(){const cur=D.per.length-1,P=D.per[cur],pv=D.per[cur-1];if(!P||P[1]<'2090'||!pv)return'';const d=(new Date(today())-new Date(P[0]))/864e5;if(d>7||localStorage.rvd===pv[0])return'';return`<div class="card tp" onclick="RVI=${cur-1};go('rv')" style="display:flex;align-items:center;gap:12px"><span class=ci style="background:rgba(155,92,255,.18)">📋</span><div style="flex:1;min-width:0"><b>Rapor periode ${esc(pv[2])} siap ›</b><div class=mu>Ringkasan, anggaran, dan saran</div></div><button class=ib onclick="event.stopPropagation();localStorage.rvd='${pv[0]}';render()">✕</button></div>`}
 async function applyBud(one){const it=one?[[decodeURIComponent(one[0]),one[1]]]:RVS;if(!it.length)return;try{await api('bud',{items:it});it.forEach(([n,v])=>{const x=D.exp.find(y=>y[0]===n);if(x)x[2]=v});cs();render();toast('Anggaran diperbarui ✓')}catch(x){toast('Gagal menyimpan: '+x.message,0)}}
@@ -911,7 +1000,7 @@ function fkm(){const e=$('#kmr');if(e)e.value=FS.km?(+FS.km).toLocaleString('id-
 function kmw(){const k=+FS.km,e=$('#kw');if(e)e.textContent=k&&FLK?(k<FLK?'⚠ Lebih kecil dari km terakhir ('+FLK.toLocaleString('id-ID')+' km)':k-FLK>1500?'⚠ Selisih '+(k-FLK).toLocaleString('id-ID')+' km dari isi terakhir, pastikan benar':'Km terakhir: '+FLK.toLocaleString('id-ID')+' km'):(FLK?'Km terakhir: '+FLK.toLocaleString('id-ID')+' km':'')}
 function fSet(k,v){FS[k]=v;if(k==='v'){$('#tvh').textContent=vi(v)+' '+v;FLK=lastKm(v,FS.date,FS.id);kmw()}else if(k==='date')$('#ftd').textContent='📅 '+dlb(v);else if(k==='method')$('#ftm').textContent=v}
 function openFuel(id,pre){const t=id?D.tx.find(x=>x.id===id):null,m=t?(t.note||'').match(FNOTE):null,v=m?m[1].trim():((pre&&pre.v)||MV||(D.cfg.motors||[])[0]||'');if(!v)return toast('Tambah kendaraan dulu di Pengaturan',0);
- RONSEL=m&&m[2]?+m[2]:(t?0:+localStorage.ron||0);FS={id:id||'',v,date:t?t.date:((pre&&pre.date)||today()),method:t?t.method:((pre&&pre.method)||localStorage.lm||D.met[0]||''),km:m&&m[3]?m[3].replace(/\./g,''):''};FLK=lastKm(v,FS.date,id||'');EXP=t?String(t.amt):'';FA='amt';FM=1;
+ RONSEL=m&&m[2]?+m[2]:(t?0:(pre&&pre.ron)||+localStorage.ron||0);FS={id:id||'',v,date:t?t.date:((pre&&pre.date)||today()),method:t?t.method:((pre&&pre.method)||localStorage.lm||D.met[0]||''),km:m&&m[3]?m[3].replace(/\./g,''):(pre&&pre.km?String(pre.km):'')};FLK=lastKm(v,FS.date,id||'');EXP=t?String(t.amt):(pre&&pre.amt?String(pre.amt):'');FA='amt';FM=1;
  const vh=vi(v)+' '+esc(v),mo=(D.cfg.motors||[]).map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join(''),me=D.met.map(x=>`<option ${x===FS.method?'selected':''}>${esc(x)}</option>`).join('');
  pop(`${fhd('⛽',id?'Ubah bensin':'Isi bensin')}${ampH(1)}
 <input id=kmr readonly inputmode=none placeholder="Km sekarang (opsional)" onclick="FA='km';fa()"><div class=mu id=kw style="min-height:16px;margin:-2px 2px 2px"></div>
@@ -924,10 +1013,10 @@ async function saveFuel(again){const a=Math.round(calc(EXP).v)||0,k=+FS.km||0,v=
  catch(x){b.disabled=0;b.textContent=id?'Simpan perubahan':'✓ Simpan';toast('Gagal menyimpan: '+x.message,0)}}
 function mSet(k,v){PS[k]=v;if(k==='m')$('#tmv').textContent=vi(v)+' '+v;else if(k==='method')$('#tmm').textContent=v;else if(k==='b')$('#tmb').textContent='📅 '+dlb(v||today());else if(k==='p'){$('#tmp').textContent='🔧 '+dlb(v);const c=$('#tpc');if(c)c.style.display=v?'block':'none'}}
 function openMotor(id,pre){const r=id?D.mt.find(x=>x.id===id):null,M=[...new Set([...(D.cfg.motors||[]),...(r?[r.m]:[])])],parts=[...new Set([...D.mt.map(x=>x.part),'Oli Mesin','Oli Gardan'])];if(!M.length)return toast('Tambah kendaraan dulu di Pengaturan',0);
- PS={id:id||'',m:r?r.m:((pre&&pre.m)||(M.includes(MV)?MV:M[0])),b:r?r.b:((pre&&pre.b)||today()),p:r?r.p:'',method:(pre&&pre.method)||localStorage.lm||D.met[0]||'',sync:!r,tid:r?r.tid:''};EXP=r?String(r.h):'';FM=1;
+ PS={id:id||'',m:r?r.m:((pre&&pre.m)||(M.includes(MV)?MV:M[0])),b:r?r.b:((pre&&pre.b)||today()),p:r?r.p:'',method:(pre&&pre.method)||localStorage.lm||D.met[0]||'',sync:r?false:(pre&&pre.sync!=null?!!pre.sync:true),tid:r?r.tid:''};EXP=r?String(r.h):(pre&&pre.amt?String(pre.amt):'');FM=1;
  const mo=M.map(m=>`<option ${m===PS.m?'selected':''}>${esc(m)}</option>`).join(''),me=D.met.map(m=>`<option ${m===PS.method?'selected':''}>${esc(m)}</option>`).join('');
  pop(`${fhd('🔧',r?'Ubah Part':'Tambah Part')}${ampH()}
-<div class=fr2><input id=mp list=pl placeholder="Part (mis. Oli Mesin)" value="${r?esc(r.part):''}"><input id=mk placeholder="Merek (opsional)" value="${r?esc(r.mk):''}"></div><datalist id=pl>${parts.map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
+<div class=fr2><input id=mp list=pl placeholder="Part (mis. Oli Mesin)" value="${r?esc(r.part):esc((pre&&pre.part)||'')}"><input id=mk placeholder="Merek (opsional)" value="${r?esc(r.mk):''}"></div><datalist id=pl>${parts.map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
 ${PS.tid?'<div class=mu style="margin:2px 0 6px">🔗 Terhubung ke pengeluaran Transport di Transaksi (ikut diperbarui).</div>':`<div class=chips style="margin:2px 0 6px"><button class="ch ${PS.sync?'on':''}" onclick="PS.sync=!PS.sync;this.classList.toggle('on',PS.sync)">Catat juga sebagai pengeluaran (Transport)</button></div>`}
 <div class=tiles>${tD('Tanggal beli','tmb',PS.b,"mSet('b',this.value||PS.b)",'📅')}${tS('Kendaraan','tmv',vi(PS.m)+' '+esc(PS.m),mo,"mSet('m',this.value)")}${tS('Metode','tmm',esc(PS.method||'Pilih…'),me,"mSet('method',this.value)")}${tD('Tanggal pasang','tmp',PS.p,"mSet('p',this.value)",'🔧','w',`<button id=tpc class=tcl style="display:${PS.p?'block':'none'}" onclick="event.preventDefault();event.stopPropagation();mSet('p','');this.previousElementSibling.value=''">✕</button>`)}</div>
 ${kpH('kp')}${ftr(id,`delMotor('${id}')`,'saveMotor(1)','saveMotor()','msb')}`,1,'fm');ad()}
