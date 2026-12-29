@@ -330,7 +330,7 @@ function hsUpd(){const e=$('#hs');if(!e)return;const tx=stx;let st='',t='';
  e.hidden=!st;e.className='hs '+st;e.innerHTML=st?(st==='ld'?'<i></i>':'<u></u>')+esc(t):''}
 function hsTap(){if(LFAIL&&!LDN)load()}
 async function load(){if(!cfg)return;LDN++;LFAIL=0;hsUpd();
- try{D=await api('init');localStorage.dt=Date.now();prep();applyQ();cs();render();flush();migOli();api('auto').then(j=>{if(j.n)load()}).catch(()=>{})}
+ try{let n,v;for(let i=0;i<3;i++){v=REV;n=await api('init');if(v===REV)break}D=n;localStorage.dt=Date.now();prep();applyQ();cs();render();flush();migOli();api('auto').then(j=>{if(j.n)load()}).catch(()=>{})}
  catch(x){const net=isNet(x);LFAIL=net?1:0;if(D){if(!net)toast('Gagal memuat: '+x.message,0)}else{toast('Gagal memuat: '+x.message,0);$('#main').innerHTML=`<div class="card em"><b>📡</b>${esc(x.message)}<br><button class=btn onclick="load()">${stx('Coba lagi','Try again')}</button></div>`}}
  finally{LDN--;hsUpd()}}
 async function conn(b){if(b&&b.disabled)return;cfg={url:$('#su').value.trim(),key:$('#sk').value.trim()};if(!cfg.url||!cfg.key){cfg=null;return toast(stx('Isi tautan server dan kunci akses','Enter the server link and access key'),0)}
@@ -477,40 +477,38 @@ function det(k){const[a,b]=range(),r=agg(a,b),el2=Math.max(1,(Math.min(new Date(
    menolak duplikat, sehingga kirim ulang (retry) aman walau respons sebelumnya hilang. */
 const nid=()=>{const a=new Uint8Array(4);crypto.getRandomValues(a);return'c'+[...a].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,7)},
 Q=()=>{try{return JSON.parse(localStorage.q||'[]').map(o=>o.k?o:{k:'add',id:o.tmp,t:o.t})}catch(e){return[]}},
-SQ=q=>{try{localStorage.q=JSON.stringify(q)}catch(e){}},
+SQ=q=>{try{localStorage.q=JSON.stringify(q);return 1}catch(e){return 0}},
 isNet=x=>x instanceof TypeError||!navigator.onLine,
 PL=o=>({add:['add',{t:o.t,cid:o.id}],upd:['upd',{id:o.id,t:o.t}],del:['del',{id:o.id}],madd:['madd',{t:o.t,cid:o.id}],mupd:['mupd',{id:o.id,t:o.t}],mdel:['mdel',{id:o.id}]})[o.k],
-qm=()=>navigator.onLine?'Tersimpan, sedang dikirim…':'Offline: tersimpan di HP, dikirim otomatis saat online',
+qm=()=>navigator.onLine?'Tersimpan ✓':'Offline: tersimpan di HP, dikirim otomatis saat online',
 mtx=(t,id)=>({id,type:'Pengeluaran',cat:'Transport',amt:t.harga,desc:t.part+' '+t.motor,date:t.beli,method:t.method||'',note:'Motor'+(t.merek?' · '+t.merek:''),sav:''});
-let FIN=null,FLG=0,FB=0,FMSG='';
+let FIN=null,FLG=0,FB=0,FMSG='',REV=0;
 const bz=x=>!!x.tried; // pernah dicoba kirim: server mungkin sudah memprosesnya, jadi tidak boleh digabung/dibatalkan
 /* Masukkan operasi ke antrean; digabung dengan operasi lama untuk ID yang sama (kecuali yang pernah dicoba kirim). */
 function qop(o){let q=Q();const same=x=>x.id===o.id,mk={upd:'add',del:'add',mupd:'madd',mdel:'madd'}[o.k];
  if(o.k==='add'||o.k==='madd')q.push(o);
  else if(o.k==='upd'||o.k==='mupd'){const c=q.find(x=>same(x)&&!bz(x)&&(x.k===mk||x.k===o.k));if(c)c.t=c.k==='madd'?{...o.t,sync:c.t.sync||o.t.sync}:o.t;else q.push(o)}
  else{const had=q.some(x=>same(x)&&x.k===mk&&!bz(x));q=q.filter(x=>!same(x)||bz(x));if(!had)q.push(o)}
- SQ(q);pqu()}
-/* Kirim langsung; bila tidak ada jaringan (atau ID itu masih antre) masuk antrean. true = sudah terkirim. */
-async function qs(k,id,t){const o={k,id,t};
- if(!Q().some(x=>x.id===id)){try{await api(...PL(o));return 1}catch(x){if(!isNet(x))throw x;if(navigator.onLine)o.tried=1}} /* offline sungguhan = belum sampai server; online tapi gagal = mungkin sudah diproses */
- qop(o);flush();return 0}
+ if(!SQ(q))throw new Error('Memori HP penuh, data belum tersimpan');REV++;pqu()}
+/* Simpan instan: selalu masuk antrean di HP dulu, lalu dikirim di belakang. */
+async function qs(k,id,t){const o={k,id,t};if(!navigator.onLine)o.late=1;qop(o);setTimeout(flush,0);return 0}
 function remap(a,b){const q=Q();q.forEach(x=>{if(x.id===a)x.id=b});SQ(q);if(FIN&&FIN.id===a)FIN.id=b;[D.tx,D.mt].forEach(L=>L.forEach(x=>{if(x.id===a)x.id=b}))}
-async function flush(){if(FLG||!cfg||!D)return;FLG=1;let ok=0,bad=0,msg='',stop=0;
+async function flush(){if(FLG||!cfg||!D)return;FLG=1;let late=0,part=0,bad=0,msg='',stop=0;
  try{for(;;){const q0=Q(),o=q0[0];if(!o)break;if(!o.tried&&navigator.onLine){o.tried=1;SQ(q0)}FIN=o;let done=1;
    try{const j=await api(...PL(o));if((o.k==='add'||o.k==='madd')&&j.id&&j.id!==o.id)remap(o.id,j.id)}
    catch(x){/* hanya penolakan yang pasti (data tidak valid) yang dibuang; gangguan lain tetap antre */
     const tetap=/harus lebih dari 0|wajib|Jenis\/kategori tidak valid|ID tidak valid|Anggaran tidak valid|Transaksi tidak ditemukan|Part tidak ditemukan/.test(x.message);
-    if(isNet(x)||!tetap){stop=1;if(!isNet(x)&&x.message!==FMSG){FMSG=x.message;toast('Belum terkirim, masih tersimpan di HP: '+x.message,0)}break}
+    if(isNet(x)||!tetap){stop=1;if(!isNet(x)&&x.message!==FMSG){FMSG=x.message;toast('Belum terkirim, masih tersimpan di HP: '+x.message,0)}SQ(Q().map(x=>({...x,late:1})));break}
     if(/tidak ditemukan/i.test(x.message)&&/del$/.test(o.k))done=1;else{done=0;bad++;msg=x.message}}
-   if(done){ok++;FB=0;FMSG=''}
+   if(done){REV++;FB=0;FMSG='';if(o.late)late++;if(o.k[0]==='m')part++}
    const q=Q();q.shift();SQ(q);FIN=null}}
  finally{FIN=null;FLG=0;pqu()}
  if(bad)toast('Sebagian perubahan offline ditolak server: '+msg,0);
- if(ok)toast('Perubahan offline terkirim ✓');
- if(ok||bad)load();else if(!stop&&Q().length)setTimeout(flush,100);
+ if(late)toast('Perubahan offline terkirim ✓');
+ if(late||part||bad)load();else if(!stop&&Q().length)setTimeout(flush,100);
  else if(stop&&navigator.onLine&&Q().length){FB=Math.min(FB?FB*2:2000,60000);setTimeout(flush,FB)} /* online tapi gagal: coba lagi dengan jeda bertahap */}
 async function syncNow(){if(!navigator.onLine)return toast('Belum ada koneksi',0);await flush();pqu()}
-function pqu(){const b=$('#pq');if(!b)return;const n=Q().length;b.style.display=n&&cfg?'':'none';const e=$('#pqn');if(e)e.textContent=n}
+function pqu(){const b=$('#pq');if(!b)return;const n=Q().length;b.style.display=n&&cfg&&(!navigator.onLine||Q().some(x=>x.late))?'':'none';const e=$('#pqn');if(e)e.textContent=n}
 /* Terapkan antrean ke data hasil `init` supaya tampilan langsung sama dengan yang akan dikirim. */
 function applyQ(){Q().forEach(o=>{if(o.k==='add'){if(!D.tx.some(x=>x.id===o.id))D.tx.push({...o.t,id:o.id})}
  else if(o.k==='upd'){D.tx=D.tx.filter(x=>x.id!==o.id);D.tx.push({...o.t,id:o.id})}
@@ -1084,5 +1082,5 @@ addEventListener('resize',mvkPlace);
 addEventListener('offline',hsUpd);addEventListener('online',()=>{hsUpd();if(!Q().length&&!LDN)load()});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 if(localStorage.d){try{D=JSON.parse(localStorage.d);prep()}catch(e){}}
-initTheme();initLang();render();load();setTimeout(()=>{const s=$('#sp');if(s){s.style.opacity=0;setTimeout(()=>s.remove(),450)}},650);
+initTheme();initLang();render();load();if(D||!cfg)$('#sp')?.remove();else setTimeout(()=>{const s=$('#sp');if(s){s.style.opacity=0;setTimeout(()=>s.remove(),450)}},650);
 </script></body></html>
