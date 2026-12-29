@@ -158,11 +158,12 @@ html.dk .mvk,html.ol .mvk{--mg:#7bc96f;--mr:#f0786a;--ms:#7da4ff;--mgb:rgba(160,
 .qkc{position:relative;display:inline-flex;align-items:center;padding:8px 12px;border-radius:999px;border:1px solid var(--bt);font-size:14px;white-space:nowrap;overflow:hidden;max-width:100%}.qkc>span{overflow:hidden;text-overflow:ellipsis}.qkc.bad{border-color:var(--ex);color:var(--ex)}
 .qkc select,.qkc input,.qkc button{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;padding:0;border:0;font-size:16px;cursor:pointer}
 .qkw{width:100%;color:var(--wr);font-size:13px;line-height:1.4}.qkh{width:100%;color:var(--m);font-size:13px;line-height:1.7}</style></head><body><div id=sp><div style="text-align:center"><div class=lm><svg viewBox="90 100 332 332" width=42 height=42 fill=none stroke=#fff stroke-width=38 stroke-linecap=round stroke-linejoin=round><path d="M316.4 135.3A135 135 0 1 1 149.8 172.7"/><path d="M190.3 291L256 201L321.7 291"/></svg></div><div style="font-size:34px;font-weight:800;letter-spacing:-1px">Arta</div></div></div>
-<div id=tpb></div><header><h1>Arta</h1><div><span id=hs class=hs hidden translate=no onclick="hsTap()"></span><button class=ib id=pq onclick="syncNow()" title="Menunggu terkirim, ketuk untuk kirim ulang" style="display:none;width:auto;padding:0 11px;font-size:14px;font-weight:700">⏳ <span id=pqn></span></button></div></header>
+<div id=tpb></div><header><h1>Arta</h1><div><span id=hs class=hs hidden translate=no onclick="hsTap()"></span><button class=ib id=eye onclick="togHide()" aria-label="Sembunyikan nominal">👁️</button><button class=ib id=pq onclick="syncNow()" title="Menunggu terkirim, ketuk untuk kirim ulang" style="display:none;width:auto;padding:0 11px;font-size:14px;font-weight:700">⏳ <span id=pqn></span></button></div></header>
 <div id=ptr class=ptr>⟳</div><main id=main></main>
 <nav><button id=n1 onclick="go('home')"><svg class=ni viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Beranda</button><button id=n4 onclick="go('mt')"><svg class=ni viewBox="0 0 24 24"><path d="M5 17h14M6 17l1.5-6h9L18 17M7.5 17v2.5M16.5 17v2.5M8.5 14h.01M15.5 14h.01"/></svg>Kendaraan</button><button id=n2 onclick="go('hist')"><svg class=ni viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Riwayat</button><button id=n3 onclick="go('set')"><svg class=ni viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Pengaturan</button></nav><button class="fab" onclick="fabMenu()" aria-label="Tambah"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <script>
-const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
+let HID=+(localStorage.hid||0);
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),rp=n=>HID?'Rp ••••':'Rp '+Math.round(n).toLocaleString('id-ID');
 let D,cfg=JSON.parse(localStorage.cfg||'null'),F={m:'gaji',pi:0,from:'',to:''},H={q:'',c:'',f:'',t:''},V='home',f=null,busy=0;
 const today=()=>new Date().toLocaleDateString('en-CA'),addD=(s,n)=>{const d=new Date(s+'T00:00');d.setDate(d.getDate()+n);return d.toLocaleDateString('en-CA')},dd=s=>new Date(s).toLocaleDateString(LC,{day:'numeric',month:'short',timeZone:'UTC'});
 const cs=()=>{try{localStorage.d=JSON.stringify(D)}catch(e){}};
@@ -178,15 +179,15 @@ function agg(a,b){const r={inc:0,ex:0,sv:0,fs:0,cat:{},day:{},met:{}};D.tx.forEa
  if(t.sav){r.fs+=t.amt;return}
  r.ex+=t.amt;r.cat[t.cat]=(r.cat[t.cat]||0)+t.amt;r.day[t.date]=(r.day[t.date]||0)+t.amt;const m=t.method||'Tanpa metode';r.met[m]=(r.met[m]||0)+t.amt});
  r.sisa=r.inc-r.ex-r.sv;r.sr=r.inc?r.sv/r.inc:0;return r}
-const k=n=>{const a=Math.abs(n);return(n<0?'−':'')+(a>=1e6?(a/1e6).toFixed(1).replace('.',',')+'jt':Math.round(a/1e3)+'rb')},pc=x=>(x*100).toFixed(1).replace('.',',')+'%',dp=(n,p)=>p?(n>=p?'▲ ':'▼ ')+Math.abs(Math.round((n-p)/Math.abs(p)*100))+'%':'–',dh=(n,p,bad)=>p?`<b class="${(n>=p)===!bad?'in':'ex'}">${dp(n,p)}</b>`:'<span class=mu>–</span>',lb=s=>new Date(s).toLocaleDateString(LC,{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+const k=n=>{if(HID)return'••';const a=Math.abs(n);return(n<0?'−':'')+(a>=1e6?(a/1e6).toFixed(1).replace('.',',')+'jt':Math.round(a/1e3)+'rb')},pc=x=>(x*100).toFixed(1).replace('.',',')+'%',dp=(n,p)=>p?(n>=p?'▲ ':'▼ ')+Math.abs(Math.round((n-p)/Math.abs(p)*100))+'%':'–',dh=(n,p,bad)=>p?`<b class="${(n>=p)===!bad?'in':'ex'}">${dp(n,p)}</b>`:'<span class=mu>–</span>',lb=s=>new Date(s).toLocaleDateString(LC,{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
 function prevR(){const[a,b]=range();if(F.m==='gaji'&&F.pi>0){const p=D.per[F.pi-1],t=today();let z=p[1];
   if(b>=t&&a<=t){const s=addD(p[0],Math.round((new Date(t)-new Date(a))/864e5));if(s<z)z=s} /* periode berjalan: bandingkan jumlah hari yang sama */
   return[p[0],z,p[2]]}const n=(new Date(b)-new Date(a))/864e5+1;return[addD(a,-n),addD(a,-1),'periode sebelumnya']}
 function sal(a,b){return D.sv.map(g=>{const q=(D.kal||[]).filter(x=>x[2]===g).sort((x,y)=>x[1]<y[1]?1:-1)[0],d0=q?q[1]:'0000';let s=q?+q[3]:0,i=0,u=0;D.tx.forEach(t=>{const de=t.type==='Pengeluaran'&&t.cat===g?t.amt:0,us=t.sav===g?t.amt:0;if(t.date>d0)s+=de-us;if(t.date>=a&&t.date<=b){i+=de;u+=us}});return{g,s,i,u}})}
 /* ===== Masuk vs Keluar vs Tabungan: grafik akumulasi harian (kartu di Beranda) ===== */
 let MVK=null;
-const mjt=n=>{const a=Math.abs(n);return(n<0?'−':'')+'Rp'+(a>=1e9?(a/1e9).toFixed(2).replace('.',',')+' M':a>=1e6?(a/1e6).toFixed(2).replace('.',',')+' jt':a>=1e3?Math.round(a/1e3)+' rb':Math.round(a))},
-rpc=n=>(n<0?'−':'')+rp(Math.abs(n)).replace('Rp ','Rp'),
+const mjt=n=>{if(HID)return'Rp••••';const a=Math.abs(n);return(n<0?'−':'')+'Rp'+(a>=1e9?(a/1e9).toFixed(2).replace('.',',')+' M':a>=1e6?(a/1e6).toFixed(2).replace('.',',')+' jt':a>=1e3?Math.round(a/1e3)+' rb':Math.round(a))},
+rpc=n=>HID?'Rp••••':(n<0?'−':'')+rp(Math.abs(n)).replace('Rp ','Rp'),
 MVS=[['g','i'],['s','s'],['r','e']]; /* [kode warna, kunci data]: masuk, tabungan, keluar */
 /* kurva monoton (Fritsch–Carlson): garis akumulasi tidak pernah "melambung" melewati nilainya */
 function mono(P){const n=P.length,dx=[],m=[],t=[];for(let i=0;i<n-1;i++){dx[i]=P[i+1][0]-P[i][0];m[i]=(P[i+1][1]-P[i][1])/dx[i]}
@@ -243,7 +244,7 @@ ${B?`<div class=btmu>${tx('dari ','of ')}${rpc(B)}</div><div class=btsm>${rem>=0
 /* ===== 10 pengeluaran terbesar: donat bersegmen membulat + daftar (laporan lengkap) ===== */
 let DNT=null;
 const DNC=['#5b8fd9','#a98be0','#e0955b','#4fae85','#d1a93c','#c97b4d','#9b8b78','#e06f8b','#5bbcc9','#8f9bb3'],
-jt1=n=>n>=1e9?(n/1e9).toFixed(1).replace('.',',')+' M':n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' jt':n>=1e3?Math.round(n/1e3)+' rb':String(Math.round(n));
+jt1=n=>HID?'••••':n>=1e9?(n/1e9).toFixed(1).replace('.',',')+' M':n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' jt':n>=1e3?Math.round(n/1e3)+' rb':String(Math.round(n));
 function dnH(a,b,e,r){const q=LANG==='en',tx=(i,en)=>q?en:i,fd=s=>new Date(s).toLocaleDateString(LC,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}),
  all=D.tx.filter(t=>t.type==='Pengeluaran'&&!t.sav&&!D.tb.includes(t.cat)&&t.date>=a&&t.date<=b).sort((x,y)=>y.amt-x.amt),top=all.slice(0,10),title=tx('10 pengeluaran terbesar','Top 10 expenses');
  if(!top.length||!r.ex){DNT=null;return`<div class="card dn" translate=no><h2>${title}</h2><p class=dnm>${tx('Belum ada pengeluaran di periode ini.','No expenses in this period.')}</p></div>`}
@@ -401,7 +402,7 @@ const qkOk=P=>!!P&&P.amt>0&&(P.kind==='fuel'?!!P.motor:P.kind==='part'?!!(P.part
 function qkChips(P){const tx=stx,cl=(ic,txt,ctl,bad)=>`<label class="qkc${bad?' bad':''}"><span>${ic} ${esc(txt)}</span>${ctl||''}</label>`,
  sl=(o,cur,k,ph)=>`<select onchange="qkOv('${k}',this.value)">${ph?`<option value="">${ph}</option>`:''}${o.map(x=>`<option ${x===cur?'selected':''}>${esc(x)}</option>`).join('')}</select>`,
  kn={tx:P.type==='Pemasukan'?'💰 '+tx('Pemasukan','Income'):'📝 '+tx('Pengeluaran','Expense'),fuel:'⛽ '+tx('Isi bensin','Fuel'),part:'🔧 '+tx('Tambah part','Add part')}[P.kind],M=D.cfg.motors||[],cats=(P.type==='Pemasukan'?D.inc:D.exp).map(x=>x[0]);
- let h=`<div class=qkk>${kn}</div>${cl('💵',P.amt?rpc(P.amt):tx('Nominal?','Amount?'),'',!P.amt)}`;
+ let h=`<div class=qkk>${kn}</div>${cl('💵',P.amt?'Rp '+P.amt.toLocaleString('id-ID'):tx('Nominal?','Amount?'),'',!P.amt)}`;
  if(P.kind==='tx')h+=cl('✏️',P.desc||tx('Deskripsi?','Description?'),'',!P.desc)+cl('📂',P.cat||tx('Kategori?','Category?'),sl(cats,P.cat,'cat',tx('Pilih kategori…','Choose category…')),!P.cat);
  if(P.kind==='part')h+=cl('🔧',P.part||tx('Nama part?','Part name?'),'',!P.part);
  if(P.kind!=='tx')h+=cl('🛵',P.motor||tx('Kendaraan?','Vehicle?'),sl(M,P.motor,'motor'),!P.motor);
@@ -1032,9 +1033,13 @@ async function saveMotor(again){const part=np($('#mp').value),h=Math.round(calc(
   if(sent){closeDet();if(again&&!id){load();openMotor(null,keep)}else await load()}else{mtL({k,id:nw,t});cs();closeDet();render();if(again&&!id)openMotor(null,keep)}
   toast(sent?'Tersimpan ✓':qm())}
  catch(x){b.disabled=0;b.textContent=id?'Simpan perubahan':'✓ Simpan';toast('Gagal menyimpan: '+x.message,0)}}
-function render(){const m=$('#main');document.body.dataset.v=cfg?V:'login';$('#n1').className=(V==='home'||V==='rp'||V==='rv')?'on':'';$('#n2').className=V==='hist'?'on':'';$('#n3').className=V==='set'?'on':'';$('#n4').className=V==='mt'?'on':'';
+function togHide(){HID=HID?0:1;localStorage.hid=HID;render()}
+/* peringatan kapasitas sheet Transaksi (batas 3.000 baris) */
+function capW(){const n=Math.max(D.used||0,D.tx.length);if(n<2700)return'';const s=Math.max(0,3000-n);
+ return`<div class=card translate=no style="border-color:var(--wr)"><b>⚠️ ${s?stx('Sheet hampir penuh','Sheet almost full'):stx('Sheet penuh','Sheet full')}</b><div class=mu>${n.toLocaleString('id-ID')} / 3.000 ${stx('baris','rows')} · ${stx('sisa','left')} ${s}. ${stx('Arsipkan data lama atau perbesar batas sebelum penuh.','Archive old data or raise the limit before it fills up.')}</div></div>`}
+function render(){const m=$('#main');const ey=$('#eye');if(ey){ey.textContent=HID?'🙈':'👁️';ey.setAttribute('aria-pressed',!!HID)}document.body.dataset.v=cfg?V:'login';$('#n1').className=(V==='home'||V==='rp'||V==='rv')?'on':'';$('#n2').className=V==='hist'?'on':'';$('#n3').className=V==='set'?'on':'';$('#n4').className=V==='mt'?'on':'';
  if(!cfg)return setup();if(!D){m.innerHTML=skel();return}
- m.innerHTML=V==='home'?filters()+home():V==='rp'?filters()+home(1):V==='rv'?rapor():V==='hist'?hist():V==='mt'?motorV():sett();if(V==='hist')hl();if(V==='mt')prv();document.querySelectorAll('.trs').forEach(e=>e.scrollLeft=e.scrollWidth);vt(m);celeb();pqu();hsUpd();mvkPlace()}
+ m.innerHTML=V==='home'?filters()+capW()+home():V==='rp'?filters()+home(1):V==='rv'?rapor():V==='hist'?hist():V==='mt'?motorV():sett();if(V==='hist')hl();if(V==='mt')prv();document.querySelectorAll('.trs').forEach(e=>e.scrollLeft=e.scrollWidth);vt(m);celeb();pqu();hsUpd();mvkPlace()}
 function go(v){closeFab();V=v;if(v==='set')SV='';render();scrollTo(0,0)}
 function setup(){$('#main').innerHTML=`<div class=lg><div class=lm><svg viewBox="90 100 332 332" width=42 height=42 fill=none stroke=#fff stroke-width=38 stroke-linecap=round stroke-linejoin=round><path d="M316.4 135.3A135 135 0 1 1 149.8 172.7"/><path d="M190.3 291L256 201L321.7 291"/></svg></div><h2>Arta</h2><p class=tg>Catat dalam hitungan detik.<br>Pantau arus uangmu di mana saja.</p><div class="card gl"><label>Tautan server</label><input id=su placeholder="https://script.google.com/…/exec" autocapitalize=off autocorrect=off spellcheck=false inputmode=url><label>Kunci akses</label><input id=sk type=password placeholder="Kunci rahasia kamu"><button class=btn onclick="conn(this)">Masuk</button><p class=mu style="text-align:center;margin:14px 0 0">🔒 Tersimpan hanya di perangkat ini</p></div></div>`}
 async function out(){if(Q().length&&navigator.onLine){toast('Mengirim perubahan offline…');try{await flush()}catch(e){}}
