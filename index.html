@@ -179,7 +179,9 @@ function agg(a,b){const r={inc:0,ex:0,sv:0,fs:0,cat:{},day:{},met:{}};D.tx.forEa
  r.ex+=t.amt;r.cat[t.cat]=(r.cat[t.cat]||0)+t.amt;r.day[t.date]=(r.day[t.date]||0)+t.amt;const m=t.method||'Tanpa metode';r.met[m]=(r.met[m]||0)+t.amt});
  r.sisa=r.inc-r.ex-r.sv;r.sr=r.inc?r.sv/r.inc:0;return r}
 const k=n=>{const a=Math.abs(n);return(n<0?'−':'')+(a>=1e6?(a/1e6).toFixed(1).replace('.',',')+'jt':Math.round(a/1e3)+'rb')},pc=x=>(x*100).toFixed(1).replace('.',',')+'%',dp=(n,p)=>p?(n>=p?'▲ ':'▼ ')+Math.abs(Math.round((n-p)/Math.abs(p)*100))+'%':'–',dh=(n,p,bad)=>p?`<b class="${(n>=p)===!bad?'in':'ex'}">${dp(n,p)}</b>`:'<span class=mu>–</span>',lb=s=>new Date(s).toLocaleDateString(LC,{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
-function prevR(){const[a,b]=range();if(F.m==='gaji'&&F.pi>0){const p=D.per[F.pi-1];return[p[0],p[1],p[2]]}const n=(new Date(b)-new Date(a))/864e5+1;return[addD(a,-n),addD(a,-1),'periode sebelumnya']}
+function prevR(){const[a,b]=range();if(F.m==='gaji'&&F.pi>0){const p=D.per[F.pi-1],t=today();let z=p[1];
+  if(b>=t&&a<=t){const s=addD(p[0],Math.round((new Date(t)-new Date(a))/864e5));if(s<z)z=s} /* periode berjalan: bandingkan jumlah hari yang sama */
+  return[p[0],z,p[2]]}const n=(new Date(b)-new Date(a))/864e5+1;return[addD(a,-n),addD(a,-1),'periode sebelumnya']}
 function sal(a,b){return D.sv.map(g=>{const q=(D.kal||[]).filter(x=>x[2]===g).sort((x,y)=>x[1]<y[1]?1:-1)[0],d0=q?q[1]:'0000';let s=q?+q[3]:0,i=0,u=0;D.tx.forEach(t=>{const de=t.type==='Pengeluaran'&&t.cat===g?t.amt:0,us=t.sav===g?t.amt:0;if(t.date>d0)s+=de-us;if(t.date>=a&&t.date<=b){i+=de;u+=us}});return{g,s,i,u}})}
 /* ===== Masuk vs Keluar vs Tabungan: grafik akumulasi harian (kartu di Beranda) ===== */
 let MVK=null;
@@ -480,7 +482,7 @@ isNet=x=>x instanceof TypeError||!navigator.onLine,
 PL=o=>({add:['add',{t:o.t,cid:o.id}],upd:['upd',{id:o.id,t:o.t}],del:['del',{id:o.id}],madd:['madd',{t:o.t,cid:o.id}],mupd:['mupd',{id:o.id,t:o.t}],mdel:['mdel',{id:o.id}]})[o.k],
 qm=()=>navigator.onLine?'Tersimpan, sedang dikirim…':'Offline: tersimpan di HP, dikirim otomatis saat online',
 mtx=(t,id)=>({id,type:'Pengeluaran',cat:'Transport',amt:t.harga,desc:t.part+' '+t.motor,date:t.beli,method:t.method||'',note:'Motor'+(t.merek?' · '+t.merek:''),sav:''});
-let FIN=null,FLG=0,FB=0;
+let FIN=null,FLG=0,FB=0,FMSG='';
 const bz=x=>!!x.tried; // pernah dicoba kirim: server mungkin sudah memprosesnya, jadi tidak boleh digabung/dibatalkan
 /* Masukkan operasi ke antrean; digabung dengan operasi lama untuk ID yang sama (kecuali yang pernah dicoba kirim). */
 function qop(o){let q=Q();const same=x=>x.id===o.id,mk={upd:'add',del:'add',mupd:'madd',mdel:'madd'}[o.k];
@@ -496,9 +498,11 @@ function remap(a,b){const q=Q();q.forEach(x=>{if(x.id===a)x.id=b});SQ(q);if(FIN&
 async function flush(){if(FLG||!cfg||!D)return;FLG=1;let ok=0,bad=0,msg='',stop=0;
  try{for(;;){const q0=Q(),o=q0[0];if(!o)break;if(!o.tried&&navigator.onLine){o.tried=1;SQ(q0)}FIN=o;let done=1;
    try{const j=await api(...PL(o));if((o.k==='add'||o.k==='madd')&&j.id&&j.id!==o.id)remap(o.id,j.id)}
-   catch(x){if(isNet(x)||x.message==='Kunci salah'){stop=1;break}
+   catch(x){/* hanya penolakan yang pasti (data tidak valid) yang dibuang; gangguan lain tetap antre */
+    const tetap=/harus lebih dari 0|wajib|Jenis\/kategori tidak valid|ID tidak valid|Anggaran tidak valid|Transaksi tidak ditemukan|Part tidak ditemukan/.test(x.message);
+    if(isNet(x)||!tetap){stop=1;if(!isNet(x)&&x.message!==FMSG){FMSG=x.message;toast('Belum terkirim, masih tersimpan di HP: '+x.message,0)}break}
     if(/tidak ditemukan/i.test(x.message)&&/del$/.test(o.k))done=1;else{done=0;bad++;msg=x.message}}
-   if(done){ok++;FB=0}
+   if(done){ok++;FB=0;FMSG=''}
    const q=Q();q.shift();SQ(q);FIN=null}}
  finally{FIN=null;FLG=0;pqu()}
  if(bad)toast('Sebagian perubahan offline ditolak server: '+msg,0);
@@ -526,15 +530,18 @@ addEventListener('online',flush);
 function pay(id){const x=D.cfg.bills.find(b=>b.id===id);openForm(null,{type:'Pengeluaran',amt:+x.a,cat:x.c,desc:x.n})}
 function undo(t){$('.sn')?.remove();const s=document.createElement('div');s.className='sn';s.innerHTML='<span>Transaksi dihapus</span>';const b=document.createElement('button');b.textContent='Urungkan';b.onclick=async()=>{s.remove();const id=nid(),u={...t};delete u.id;try{await qs('add',id,u);D.tx.push({...u,id});cs();render();toast('Dikembalikan ✓')}catch(x){toast('Gagal: '+x.message,0)}};s.append(b);document.body.append(s);setTimeout(()=>s.remove(),7000)}
 const nx=a=>{const d=new Date(a+'T00:00');d.setDate(d.getDate()+20);return new Date(d.getFullYear(),d.getMonth()+(d.getDate()>25?1:0),24).toLocaleDateString('en-CA')};
+function billList(t){return (D.cfg.bills||[]).map(x=>{const dy=('0'+Math.min(+x.d||1,28)).slice(-2),man=(x.pm||[]).includes(t.slice(0,7)),pd=man||D.tx.some(y=>y.type==='Pengeluaran'&&y.date.slice(0,7)===t.slice(0,7)&&(y.desc.toLowerCase().includes(x.n.toLowerCase())||(y.cat===x.c&&y.amt===+x.a))),due=pd?mo(t.slice(0,7),1)+'-'+dy:t.slice(0,7)+'-'+dy,df=Math.round((new Date(due)-new Date(t))/864e5);return{...x,due,pd,man,df}}).sort((p,q)=>p.pd-q.pd||p.df-q.df)}
+/* tagihan yang jatuh tempo sampai akhir periode dan belum dibayar */
+const resv=end=>billList(today()).filter(x=>x.due<=end).reduce((s,x)=>s+(+x.a||0),0);
 function ext(a,b,r,el,G){let o='',ob='',bf='';const t=today();
  if(G&&t>=a&&t<=(b>'2090'?'9999':b)){const end=nx(a),left=Math.max(1,(new Date(end)-new Date(t))/864e5+1),bd=D.exp.filter(x=>!D.tb.includes(x[0])).reduce((s,x)=>s+(+x[2]||0),0);
-  if(bd){const rem=bd-r.ex;const len=(new Date(end)-new Date(a))/864e5+1,tp=Math.min(1,el/len),us=r.ex/bd,col=us>1?'var(--ex)':us>tp?'var(--wr)':'var(--in)';o+=`<div class="card tp" onclick="si()" style="display:flex;align-items:center;gap:16px"><div class=rg style="width:116px;height:116px">${ring(us,col,116,12)}<div><div class=mu>terpakai</div><b style="font-size:22px">${Math.round(us*100)}%</b></div></div><div style="flex:1;min-width:0"><b>Sisa aman per hari ›</b><div class=big style="color:${col}">${rem>0?rp(rem/left):'Anggaran habis'}</div><div class=mu>Hari berjalan ${Math.round(tp*100)}%</div></div></div>`}}
- const bl=(D.cfg.bills||[]).map(x=>{const dy=('0'+Math.min(+x.d||1,28)).slice(-2),man=(x.pm||[]).includes(t.slice(0,7)),pd=man||D.tx.some(y=>y.type==='Pengeluaran'&&y.date.slice(0,7)===t.slice(0,7)&&(y.desc.toLowerCase().includes(x.n.toLowerCase())||(y.cat===x.c&&y.amt===+x.a))),due=pd?mo(t.slice(0,7),1)+'-'+dy:t.slice(0,7)+'-'+dy,df=Math.round((new Date(due)-new Date(t))/864e5);return{...x,due,pd,man,df}}).sort((p,q)=>p.pd-q.pd||p.df-q.df);
+  if(bd){const rem=bd-r.ex,safe=rem-resv(end);const len=(new Date(end)-new Date(a))/864e5+1,tp=Math.min(1,el/len),us=r.ex/bd,col=us>1?'var(--ex)':us>tp?'var(--wr)':'var(--in)';o+=`<div class="card tp" onclick="si()" style="display:flex;align-items:center;gap:16px"><div class=rg style="width:116px;height:116px">${ring(us,col,116,12)}<div><div class=mu>terpakai</div><b style="font-size:22px">${Math.round(us*100)}%</b></div></div><div style="flex:1;min-width:0"><b>Sisa aman per hari ›</b><div class=big style="color:${col}">${safe>0?rp(safe/left):rem>0?'Rp 0':'Anggaran habis'}</div><div class=mu>Hari berjalan ${Math.round(tp*100)}%</div></div></div>`}}
+ const bl=billList(t);
  const rowF=x=>`<div class=it style="${x.pd?'opacity:.8':''}"><div><b>${esc(x.n)}</b><div class=mu>${rp(x.a)} · ${x.pd?'berikutnya':'jatuh tempo'} ${dd(x.due)}${x.pd?'':x.df<0?' · <span class=ex>telat '+(-x.df)+' hari</span>':x.df<=3?' · <span class=ex>'+x.df+' hari lagi</span>':''}</div></div>${x.pd?`<span style="text-align:right"><b>${x.df} hari lagi</b>${x.man?`<br><button class=ch style="margin-top:4px" onclick="unmark('${x.id}')">↺ Batalkan</button>`:''}</span>`:`<span><button class=ch onclick="pay('${x.id}')">Bayar</button> <button class=ch onclick="mark('${x.id}')">Sudah dibayar</button></span>`}</div>`;bf=bl.length?`<div class=card><b>Semua tagihan rutin</b>${bl.map(rowF).join('')}</div>`:'';if(bl.length){const ug=bl.filter(x=>!x.pd&&x.df<=7);ob+=ug.length?`<div class=card><b>⏰ Tagihan rutin</b>${ug.map(rowF).join('')}${bl.length>ug.length?`<div class=mu style="margin-top:6px">+${bl.length-ug.length} tagihan lainnya di Laporan</div>`:''}</div>`:(()=>{const n=[...bl].sort((p,q)=>p.df-q.df)[0];return`<div class=card><div class=br style="margin:0"><span class=ci style="background:rgba(131,149,167,.18)">🧾</span><div style="flex:1;min-width:0"><b>Tagihan berikutnya</b><div class=mu>${esc(n.n)} · ${rp(n.a)} · ${dd(n.due)}</div></div><b>${n.df} hari lagi</b></div></div>`})()}
  return{s:o,b:ob,bf,bl}}
 function pop(html,nb,cls){lockB();const o=document.createElement('div');o.id='dv';o.className='ov n';o.innerHTML=`<div class="sheet${cls?' '+cls:''}"><div class=gr></div>${html}${nb?'':'<button class="btn c" onclick="closeDet()">Tutup</button>'}</div>`;o.onclick=e=>{if(e.target===o)closeDet()};document.body.append(o);setTimeout(()=>o.classList.remove('n'),400);drag(o,closeDet);anim(o);fitV()}
-function si(){const[a,b]=range(),r=agg(a,b),t=today(),end=nx(a),left=Math.max(1,(new Date(end)-new Date(t))/864e5+1),bd=D.exp.filter(x=>!D.tb.includes(x[0])).reduce((s,x)=>s+(+x[2]||0),0),rem=bd-r.ex;
- pop(`<b style="font-size:17px">Sisa aman per hari</b><div class=big style="font-size:28px;margin:2px 0 8px;color:${rem>0?'var(--in)':'var(--ex)'}">${rem>0?rp(rem/left):'Anggaran habis'}</div><div class=it><span>Total anggaran konsumsi</span><b>${rp(bd)}</b></div><div class=it><span>Konsumsi terpakai</span><b>${rp(r.ex)}</b></div><div class=it><span>Sisa anggaran</span><b>${rp(rem)}</b></div><div class=it><span>Sisa hari sampai ${dd(end)}</span><b>${Math.round(left)} hari</b></div>${end<t?'<p class=mu>Gaji periode berikutnya belum diinput, jadi periode ini dianggap masih berjalan.</p>':''}<p class=mu>Sisa aman = sisa anggaran ÷ sisa hari. Perkiraan gajian berikutnya ${dd(addD(end,1))} (tiap tanggal 25), otomatis menyesuaikan begitu gaji baru kamu input.</p>`)}
+function si(){const[a,b]=range(),r=agg(a,b),t=today(),end=nx(a),left=Math.max(1,(new Date(end)-new Date(t))/864e5+1),bd=D.exp.filter(x=>!D.tb.includes(x[0])).reduce((s,x)=>s+(+x[2]||0),0),rem=bd-r.ex,rs=resv(end),safe=rem-rs;
+ pop(`<b style="font-size:17px">Sisa aman per hari</b><div class=big style="font-size:28px;margin:2px 0 8px;color:${safe>0?'var(--in)':'var(--ex)'}">${safe>0?rp(safe/left):rem>0?'Rp 0':'Anggaran habis'}</div><div class=it><span>Total anggaran konsumsi</span><b>${rp(bd)}</b></div><div class=it><span>Konsumsi terpakai</span><b>${rp(r.ex)}</b></div><div class=it><span>Sisa anggaran</span><b>${rp(rem)}</b></div><div class=it><span>Disisihkan untuk tagihan</span><b>${rp(rs)}</b></div><div class=it><span>Sisa hari sampai ${dd(end)}</span><b>${Math.round(left)} hari</b></div>${end<t?'<p class=mu>Gaji periode berikutnya belum diinput, jadi periode ini dianggap masih berjalan.</p>':''}<p class=mu>Sisa aman = (sisa anggaran − tagihan belum dibayar) ÷ sisa hari. Perkiraan gajian berikutnya ${dd(addD(end,1))} (tiap tanggal 25), otomatis menyesuaikan begitu gaji baru kamu input.</p>`)}
 function gi(i){const[a,b]=range(),x=sal(a,b)[i],t=today(),ago=addD(t,-90),gc=D.cfg.goals[x.g]||{},T=+gc.t||0;
  let h=`<div class=it><span>Setoran periode ini</span><b>${rp(x.i)}</b></div><div class=it><span>Dipakai periode ini</span><b>${rp(x.u)}</b></div>`;
  if(T>0){const rem=T-x.s,ml=gc.d?Math.max(1,Math.round((new Date(gc.d)-new Date(t))/2.63e9)):0,rate=(D.tx.filter(y=>y.type==='Pengeluaran'&&y.cat===x.g&&y.date>ago).reduce((q,y)=>q+y.amt,0)-D.tx.filter(y=>y.sav===x.g&&y.date>ago).reduce((q,y)=>q+y.amt,0))/3;
@@ -857,6 +864,7 @@ Kunci rahasia kamu|Your secret key
 Catat dalam hitungan detik.|Record in seconds.
 Pantau arus uangmu di mana saja.|Track your cash flow anywhere.
 Tersimpan hanya di perangkat ini|Stored only on this device
+Disisihkan untuk tagihan|Set aside for bills
 Total anggaran konsumsi|Total spending budget
 Konsumsi terpakai|Spending used
 Sisa anggaran|Budget left
