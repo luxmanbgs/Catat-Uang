@@ -1143,12 +1143,14 @@ function render(){const m=$('#main');const ey=$('#eye');if(ey){ey.textContent=HI
  m.innerHTML=V==='home'?filters()+capW()+home():V==='rp'?filters()+home(1):V==='rv'?rapor():V==='lap'?lapor():V==='hist'?hist():V==='mt'?motorV():sett();if(V==='hist')hl();if(V==='mt')prv();document.querySelectorAll('.trs').forEach(e=>e.scrollLeft=e.scrollWidth);vt(m);celeb();pqu();hsUpd();mvkPlace()}
 /* ===== Laporan tahunan: tahun Y = 25 Des (Y-1) s.d. 24 Des Y ===== */
 let LY=0,LT='r',LM='ex';
-const thnKini=()=>{const t=today();return +t.slice(0,4)+(t.slice(5)>='12-25'?1:0)},
-rgY=y=>[(y-1)+'-12-25',y+'-12-24'],
-rgM=(y,i)=>{const s=(y-1)+'-12';return[mo(s,i)+'-25',mo(s,i+1)+'-24']},
+// Bulan laporan dimulai pada hari gaji masuk (tanggal 25 ± 7 hari); tanpa catatan gaji dipakai tanggal 25.
+const batas=s=>{const d=s+'-25',g=D.tx.filter(t=>t.type==='Pemasukan'&&t.cat==='Gaji'&&t.date>=addD(d,-7)&&t.date<=addD(d,7)).sort((x,y)=>y.amt-x.amt||(x.date<y.date?-1:1));return g[0]?g[0].date:d},
+thnKini=()=>{const t=today(),y=+t.slice(0,4);return t>=batas(y+'-12')?y+1:y},
+rgY=y=>[batas((y-1)+'-12'),addD(batas(y+'-12'),-1)],
+rgM=(y,i)=>{const s=(y-1)+'-12';return[batas(mo(s,i)),addD(batas(mo(s,i+1)),-1)]},
 txY=(a,b)=>D.tx.filter(t=>t.date>=a&&t.date<=b),
 keluar=t=>t.type==='Pengeluaran'&&!D.tb.includes(t.cat)&&!t.sav;
-function lapAwal(){const y=thnKini();return today()<addD((y-1)+'-12-25',30)&&D.tx.some(t=>t.date<rgY(y)[0])?y-1:y}
+function lapAwal(){const y=thnKini();return today()<addD(rgY(y)[0],30)&&D.tx.some(t=>t.date<rgY(y)[0])?y-1:y}
 function kendY(y){const[a,b]=rgY(y),ada=d=>d>=a&&d<=b;return(D.cfg.motors||[]).map(n=>{const F=fuel(n).filter(x=>ada(x.d)),P=(D.mt||[]).filter(r=>r.m===n&&ada(r.b)),bbm=F.reduce((s,x)=>s+x.a,0),part=P.reduce((s,r)=>s+r.h,0),K=F.filter(x=>x.km).sort((p,q)=>p.km-q.km),km=K.length>1?K[K.length-1].km-K[0].km:0;
  return{n,bbm,part,isi:F.length,ganti:P.length,km,perKm:km?K.slice(1).reduce((s,x)=>s+x.a,0)/km:0,P}})}
 function lapRow(l,v,on){return`<div class="lr${on?' tp':''}"${on?` onclick="${on}"`:''}><span>${l}</span><b>${v}${on?' ›':''}</b></div>`}
@@ -1165,7 +1167,7 @@ function donat(o,total){let L=urut(o);if(!L.length)return'<p class=mu>Belum ada 
  return`<div class=ldn><div><svg viewBox="0 0 42 42">${seg}</svg><span><small>Keluar</small><b>${HID?'••':k(total)}</b></span></div><ul>${L.map(([n,v],i)=>`<li><i style="background:${WRN[i]}"></i>${esc(n)}<b>${Math.round(v/total*100)}%</b></li>`).join('')}</ul></div>`}
 function lapor(){if(!LY)LY=lapAwal();const y=LY,[a,b]=rgY(y),r=agg(a,b),p=agg(...rgY(y-1)),K=kendY(y),biaya=K.reduce((s,x)=>s+x.bbm+x.part,0),T=txY(a,b);
  const list=(o,kind)=>Object.entries(o).sort((x,z)=>z[1]-x[1]).map(([n,v])=>lapRow(esc(n),rp(v),kind?esc(`lapList('${kind}',${JSON.stringify(n)})`):'')).join('')||'<p class=mu>Belum ada data.</p>';
- let h=`<div class=br><h2 style="flex:1;font-size:19px">Laporan ${y}</h2><button class=ib onclick="LY--;render()" aria-label="Tahun sebelumnya">‹</button><button class=ib onclick="LY++;render()" aria-label="Tahun berikutnya" ${y>=thnKini()?'disabled':''}>›</button></div><div class=mu>25 Des ${y-1} – 24 Des ${y}</div><div class=fr>${[['r','Ringkasan'],['u','Keuangan'],['k','Kendaraan']].map(x=>`<button class="ch ${LT===x[0]?'on':''}" onclick="LT='${x[0]}';render()">${x[1]}</button>`).join('')}</div>`;
+ let h=`<div class=br><h2 style="flex:1;font-size:19px">Laporan ${y}</h2><button class=ib onclick="LY--;render()" aria-label="Tahun sebelumnya">‹</button><button class=ib onclick="LY++;render()" aria-label="Tahun berikutnya" ${y>=thnKini()?'disabled':''}>›</button></div><div class=mu>${dmy(a)} – ${dmy(b)}</div><div class=fr>${[['r','Ringkasan'],['u','Keuangan'],['k','Kendaraan']].map(x=>`<button class="ch ${LT===x[0]?'on':''}" onclick="LT='${x[0]}';render()">${x[1]}</button>`).join('')}</div>`;
  if(LT==='r'){const M=Array.from({length:12},(_,i)=>agg(...rgM(y,i))),mx=Math.max(1,...M.map(m=>Math.max(m.inc,m.ex))),sr=r.inc?Math.round(r.sv/r.inc*100):0,
   kp=(l,v,w,em,on,x)=>`<div class="kc tp" style="--c:${w}" onclick="${on}"><i>${em}</i><small>${l}</small><b>${rp(v)}</b>${x?`<small>${x}</small>`:''}</div>`,
   beda=(n,o,baik)=>!o?'':`<em class="${(n>=o)===baik?'ok':'er'}">${n>=o?'▲':'▼'} ${Math.round(Math.abs(n-o)/o*100)}%</em>`;
