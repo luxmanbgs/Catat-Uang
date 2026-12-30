@@ -198,6 +198,14 @@ html.dk .mvk,html.ol .mvk{--mg:#7bc96f;--mr:#f0786a;--ms:#7da4ff;--mgb:rgba(160,
 .mb{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:13px}.mb span{width:30px;color:var(--m)}.mb u{flex:1;height:12px;border-radius:9px;background:var(--bt)}.mb u i{display:block;height:100%;border-radius:9px}.mb b{width:52px;text-align:right}
 .cb{display:flex;gap:4px;align-items:flex-end;margin:12px 0}.cb button{flex:1;min-width:0;height:84px;border:0;background:none;padding:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:10px;color:var(--m)}.cb i{width:100%;border-radius:5px;background:var(--c);opacity:.28;margin-bottom:5px}.cb .hi i{opacity:1}.cb .lo i{opacity:1;background:transparent;border:2px solid var(--c);box-sizing:border-box}.cb .hi span,.cb .lo span{color:var(--t);font-weight:700}
 .hl{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid var(--bt);padding-top:10px}.hl small{display:block;color:var(--m);font-size:12px}.hl b{font-size:15px}
+html.dk{--t:#f2f5ff;--m:#8b93a7;--in:#4dffb8;--ex:#ff6b9a;--bt:#1b2130;--rb:#121722}
+html.dk body{background:#0b0e14}html.dk .card{background:#121722;border-color:#202737;box-shadow:none}html.dk nav{background:rgba(14,18,27,.94);border-color:#202737}
+html.dk .sheet{background:#121722}
+html.neon.dk .btn:not(.c):not(.d):not(.sxad),html.neon.dk .fab,html.neon.dk .ch.on,html.neon.dk .lhero{color:#04140e}
+html.neon.dk .btn:not(.c):not(.d):not(.sxad),html.neon.dk .fab{box-shadow:0 0 22px rgba(77,255,184,.35)}
+.glance{padding:18px}.gh{display:flex;justify-content:space-between;align-items:center;color:var(--m);font-size:13px}.gh em{font-style:normal;font-weight:700;color:var(--s);border:1px solid var(--s);border-radius:99px;padding:3px 10px}
+.gn{font-size:40px;font-weight:800;letter-spacing:-1.5px;color:var(--s);margin-top:6px}html.dk .gn{text-shadow:0 0 24px color-mix(in srgb,var(--s) 45%,transparent)}
+.gb{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:12px;color:var(--m)}.gb span{width:96px}.gb u{flex:1;height:9px;border-radius:9px;background:var(--bt)}.gb u i{display:block;height:100%;border-radius:9px}.gb b{width:40px;text-align:right;color:var(--t)}
 </style></head><body><div id=sp><div style="text-align:center"><div class=lm><svg viewBox="90 100 332 332" width=42 height=42 fill=none stroke=#fff stroke-width=38 stroke-linecap=round stroke-linejoin=round><path d="M316.4 135.3A135 135 0 1 1 149.8 172.7"/><path d="M190.3 291L256 201L321.7 291"/></svg></div><div style="font-size:34px;font-weight:800;letter-spacing:-1px">Arta</div></div></div>
 <div id=tpb></div><header><h1>Arta</h1><div><span id=hs class=hs hidden translate=no onclick="hsTap()"></span><button class=ib id=eye onclick="togHide()" aria-label="Sembunyikan nominal">👁️</button><button class=ib id=pq onclick="syncNow()" title="Menunggu terkirim, ketuk untuk kirim ulang" style="display:none;width:auto;padding:0 11px;font-size:14px;font-weight:700">⏳ <span id=pqn></span></button></div></header>
 <div id=ptr class=ptr>⟳</div><main id=main></main>
@@ -526,6 +534,11 @@ function filters(){const c=[['gaji','Periode Gaji'],['custom','Custom']];
  return`<div class=fr>${c.map(x=>`<button class="ch ${F.m===x[0]?'on':''}" onclick="F.m='${x[0]}';render()">${x[1]}</button>`).join('')}</div>`+
  (F.m==='gaji'?`<div class=fr>${D.per.map((p,i)=>`<button class="ch ${i===F.pi?'on':''}" onclick="F.pi=${i};render()">${esc(p[2])}<small>${dd(p[0])} – ${p[1]>'2090'?'berjalan':dd(p[1])}</small></button>`).reverse().join('')}</div>`:'')+
  (F.m==='custom'?`<div class=grid2 style="margin:0"><label class=fl>Dari<input type=date value="${range()[0]}" onchange="F.from=this.value;render()"></label><label class=fl>Sampai<input type=date value="${range()[1]}" onchange="F.to=this.value;render()"></label></div>`:'')}
+function sekilas(a,b,r,n,el){const t=today(),akhir=b>'2090'?nx(a):b,kini=t>=a&&t<=akhir,hari=kini?Math.round((new Date(akhir)-new Date(t))/864e5)+1:0,
+ pakai=r.inc-r.sv>0?Math.round(r.ex/(r.inc-r.sv)*100):null,waktu=Math.min(100,Math.round(el/n*100)),
+ [st,w]=r.sisa<0?['Defisit','var(--ex)']:pakai===null?['Belum ada pemasukan','var(--m)']:kini&&pakai>waktu+15?['Terlalu cepat','#ffc94d']:['Aman','var(--in)'],
+ bar=(l,v,c)=>`<div class=gb><span>${l}</span><u><i style="width:${Math.min(100,v)}%;background:${c}"></i></u><b>${v}%</b></div>`;
+ return`<div class="card glance" style="--s:${w}"><div class=gh><span>${kini?'Sisa sampai gajian':'Sisa periode'}</span><em>● ${st}</em></div><div class=gn>${rp(r.sisa)}</div>${kini&&r.sisa>0?(()=>{const tg=resv(akhir),bebas=r.sisa-tg;return`<div class=mu>${bebas>0?rp(Math.floor(bebas/hari))+' per hari':'Sisa habis untuk tagihan'} · ${hari} hari lagi</div>${tg?`<div class=mu>Tagihan belum dibayar ${rp(tg)} sudah disisihkan</div>`:''}`})():''}${pakai===null?'':bar('Uang terpakai',pakai,w)+(kini?bar('Waktu berjalan',waktu,'var(--m)'):'')}</div>`}
 function home(w){let X;const G=F.m==='gaji',[a,b]=range(),r=agg(a,b),[pa,pb,pl]=prevR(),p=agg(pa,pb),n=(new Date(b>'2090'?nx(a):b)-new Date(a))/864e5+1,e=b<today()?b:today(),el=Math.max(1,(new Date(e)-new Date(a))/864e5+1);
  if(!r.inc&&!r.ex&&!r.sv)return`<div class="card em"><b>🗂️</b>Belum ada transaksi di periode ini.<br>Ketuk tombol + untuk mencatat.</div>`;
  const cs=D.exp.filter(x=>!D.tb.includes(x[0])).map(x=>({n:x[0],bd:+x[2]||0,rl:r.cat[x[0]]||0,pv:p.cat[x[0]]||0})).filter(c=>c.bd||c.rl||c.pv),
@@ -541,7 +554,7 @@ ${X.bf}
 ${dnH(a,b,e,r)}
 <div class=card><b>Tren 6 periode</b><div class=tbl><table><tr><th>Periode</th><th>Pendapatan</th><th>Konsumsi</th><th>Tabungan</th><th>Sisa</th><th>SR</th></tr>${pr}</table></div></div>
 <div class=card><b>Pengeluaran per metode bayar</b>${mt.map(([m,v])=>`<div class=br><span>${esc(m)}</span><div class=bar><i style="width:${v/r.ex*100}%"></i></div><span class=r style="width:92px">${rp(v)}</span></div>`).join('')}</div>
-${yr()}`:`${rvBanner()}${mvkH(a,e,b,r,p)}
+${yr()}`:`${sekilas(a,b,r,n,el)}${rvBanner()}${mvkH(a,e,b,r,p)}
 ${chips(r,p,X)}
 ${X.s}
 ${n<=62?heat(a,b,e,tr):`<div class=card><b>Tren harian</b><div class=trs><div class=tr2>${tk.map(x=>`<div class=tb onclick="dayd('${x}')"><i style="height:${(tr[x]||0)/tm*100}%"></i><small>${bl(x)}</small></div>`).join('')}</div></div></div>`}
@@ -634,9 +647,7 @@ function billList(t){return (D.cfg.bills||[]).map(x=>{const nmRe=new RegExp('(^|
 /* tagihan yang jatuh tempo sampai akhir periode dan belum dibayar */
 const resv=end=>billList(today()).filter(x=>x.due<=end).reduce((s,x)=>s+(+x.a||0),0);
 function ext(a,b,r,el,G){let o='',ob='',bf='';const t=today();
- if(G&&t>=a&&t<=(b>'2090'?'9999':b)){const end=nx(a),left=Math.max(1,(new Date(end)-new Date(t))/864e5+1),bd=D.exp.filter(x=>!D.tb.includes(x[0])).reduce((s,x)=>s+(+x[2]||0),0);
-  if(bd){const rem=bd-r.ex,safe=rem-resv(end);const len=(new Date(end)-new Date(a))/864e5+1,tp=Math.min(1,el/len),us=r.ex/bd,col=us>1?'var(--ex)':us>tp?'var(--wr)':'var(--in)';o+=`<div class="card tp" onclick="si()" style="display:flex;align-items:center;gap:16px"><div class=rg style="width:116px;height:116px">${ring(us,col,116,12)}<div><div class=mu>terpakai</div><b style="font-size:22px">${Math.round(us*100)}%</b></div></div><div style="flex:1;min-width:0"><b>Sisa aman per hari ›</b><div class=big style="color:${col}">${safe>0?rp(safe/left):rem>0?'Rp 0':'Anggaran habis'}</div><div class=mu>Hari berjalan ${Math.round(tp*100)}%</div></div></div>`}}
- const bl=billList(t);
+  const bl=billList(t);
  const rowF=x=>`<div class=it style="${x.pd?'opacity:.8':''}"><div><b>${esc(x.n)}</b><div class=mu>${rp(x.a)} · ${x.pd?'berikutnya':'jatuh tempo'} ${dd(x.due)}${x.pd?'':x.df<0?' · <span class=ex>telat '+(-x.df)+' hari</span>':x.df<=3?' · <span class=ex>'+x.df+' hari lagi</span>':''}</div></div>${x.pd?`<span style="text-align:right"><b>${x.df} hari lagi</b>${x.man?`<br><button class=ch style="margin-top:4px" onclick="unmark('${x.id}')">↺ Batalkan</button>`:''}</span>`:`<span><button class=ch onclick="pay('${x.id}')">Bayar</button> <button class=ch onclick="mark('${x.id}')">Sudah dibayar</button></span>`}</div>`;bf=bl.length?`<div class=card><b>Semua tagihan rutin</b>${bl.map(rowF).join('')}</div>`:'';if(bl.length){const ug=bl.filter(x=>!x.pd&&x.df<=7);ob+=ug.length?`<div class=card><b>⏰ Tagihan rutin</b>${ug.map(rowF).join('')}${bl.length>ug.length?`<div class=mu style="margin-top:6px">+${bl.length-ug.length} tagihan lainnya di Laporan</div>`:''}</div>`:(()=>{const n=[...bl].sort((p,q)=>p.df-q.df)[0];return`<div class=card><div class=br style="margin:0"><span class=ci style="background:rgba(131,149,167,.18)">🧾</span><div style="flex:1;min-width:0"><b>Tagihan berikutnya</b><div class=mu>${esc(n.n)} · ${rp(n.a)} · ${dd(n.due)}</div></div><b>${n.df} hari lagi</b></div></div>`})()}
  return{s:o,b:ob,bf,bl}}
 function pop(html,nb,cls){lockB();const o=document.createElement('div');o.id='dv';o.className='ov n';o.innerHTML=`<div class="sheet${cls?' '+cls:''}"><div class=gr></div>${html.includes('class=xb')?'':'<button class="xb xa" onclick="closeDet()" aria-label="Tutup">✕</button>'}${html}</div>`;o.onclick=e=>{if(e.target===o)closeDet()};document.body.append(o);setTimeout(()=>o.classList.remove('n'),400);drag(o,closeDet);anim(o);fitV()}
@@ -1084,7 +1095,11 @@ function vt(m){if(RM){LASTV=V;return}if(LASTV!==V){const ix=v=>({home:0,rp:0,rv:
 function doneAnim(msg){const e=document.createElement('div');e.className='ck';e.innerHTML='<svg width=64 height=64 viewBox="0 0 64 64"><circle cx=32 cy=32 r=24></circle><path d="M21 33l8 8 15-17"></path></svg><b></b>';e.querySelector('b').textContent=msg;document.body.append(e);setTimeout(()=>{e.style.opacity=0},2000);setTimeout(()=>e.remove(),2350)}
 let RVC='';
 const THEMES={ungu:['#4f7cff','#9b5cff'],teal:['#12b8a8','#3b9dff'],sunset:['#ff7a45','#ee5a9a'],hijau:['#10b981','#84cc16'],mawar:['#ee5a9a','#9b5cff']};
-function applyTheme(){const t=THEMES[localStorage.theme]||THEMES.ungu,s=document.documentElement.style;s.setProperty('--a',t[0]);s.setProperty('--b',t[1]);s.setProperty('--g',`linear-gradient(135deg,${t[0]},${t[1]})`)}
+THEMES.neon=THEMES.ungu.map((v,i)=>i===0?'#4dffb8':i===1?'#22d3ee':'Neon');
+// sekali saja: pindah ke tampilan gelap neon (bisa diganti lagi di Tema & tampilan)
+if(!localStorage.neon){localStorage.theme='neon';localStorage.mode='dark';localStorage.neon=1}
+
+function applyTheme(){const t=THEMES[localStorage.theme]||THEMES.ungu,s=document.documentElement.style;document.documentElement.classList.toggle('neon',localStorage.theme==='neon');s.setProperty('--a',t[0]);s.setProperty('--b',t[1]);s.setProperty('--g',`linear-gradient(135deg,${t[0]},${t[1]})`)}
 function applyMode(){const m=localStorage.mode||'auto',d=m==='dark'||m==='oled'||(m==='auto'&&typeof matchMedia!=='undefined'&&matchMedia('(prefers-color-scheme: dark)').matches),c=document.documentElement.classList;c.toggle('dk',d);c.toggle('ol',m==='oled');c.toggle('lt',m==='light');document.querySelectorAll('meta[name=theme-color]').forEach(x=>x.content=d?(m==='oled'?'#000000':'#0d1020'):'#ffffff')}
 function initTheme(){applyTheme();applyMode();if(typeof matchMedia!=='undefined')matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyMode)}
 function setTheme(t){localStorage.theme=t;applyTheme();render()}
